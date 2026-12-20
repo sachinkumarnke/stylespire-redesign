@@ -1,12 +1,14 @@
-import { SEED, ok, fail, supabaseConfigured, supa } from "@/server";
-import { resolveImage } from "@/images";
-export async function GET(_req: Request, { params }: { params: Promise<{slug:string}> }) {
+import { SEED, ok, fail, supabaseConfigured, supa, productRowToUI } from "@/server";
+
+export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (supabaseConfigured()) {
-    try { const rows = await supa(`products?slug=eq.${encodeURIComponent(slug)}&select=*`);
-      if (rows?.[0]) return ok({ ...rows[0], compareAt: rows[0].compare_at, image: resolveImage(rows[0].images?.[0]), images: (rows[0].images||[]).map((i:string)=>resolveImage(i)) });
-    } catch { /* fallback */ }
+    try {
+      const rows = await supa(`products?slug=eq.${encodeURIComponent(slug)}&select=*,product_variants(*)`);
+      if (!rows?.[0]) return fail("Product nahi mila", 404);
+      return ok(productRowToUI(rows[0]));
+    } catch (e: any) { return fail(`Product load nahi hua: ${e.message}`, 502); }
   }
-  const p = SEED.products.find((x:any)=>x.slug===slug);
+  const p = SEED.products.find((x: any) => x.slug === slug);
   return p ? ok(p, true) : fail("Product nahi mila", 404);
 }

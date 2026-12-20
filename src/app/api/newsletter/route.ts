@@ -1,18 +1,14 @@
 import { ok, fail, supabaseConfigured, supa } from "@/server";
+
 export async function POST(req: Request) {
-  const body = await req.json().catch(()=>null);
-  if (!body) return fail("Galat request");
-  const table = ("newsletter" as string) === "reviews" ? "reviews" : ("newsletter" as string) === "contact" ? "contact_messages" : "newsletter_subscribers";
-  if (supabaseConfigured()) {
-    try { await supa(table, { method:"POST", body: JSON.stringify(body) }); return ok({ saved:true }); }
-    catch { /* demo fallback */ }
-  }
-  return ok({ saved:true }, true);
+  const body = await req.json().catch(() => null);
+  const email = String(body?.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Sahi email likhein");
+  if (!supabaseConfigured()) return ok({ saved: true, demo: true }, true);
+  try {
+    await supa("newsletter_subscribers?on_conflict=email", { method: "POST",
+      headers: { Prefer: "return=minimal,resolution=ignore-duplicates" }, body: JSON.stringify({ email }) });
+    return ok({ saved: true });
+  } catch (e: any) { return fail(`Subscribe nahi hua: ${e.message}`, 502); }
 }
-export async function GET() {
-  if (supabaseConfigured()) {
-    try { return ok(await supa(("newsletter" as string) === "reviews" ? "reviews?approved=eq.true&select=*" : "settings?select=*")); } catch { /* fallback */ }
-  }
-  const { SEED } = await import("@/server");
-  return ok(("newsletter" as string) === "reviews" ? SEED.reviews.filter((r:any)=>r.approved) : [], true);
-}
+export async function GET() { return fail("Subscribers admin panel me dikhte hain", 405); }

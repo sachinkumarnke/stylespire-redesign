@@ -103,13 +103,17 @@ create policy "public insert newsletter" on newsletter_subscribers for insert wi
 drop policy if exists "public insert contact" on contact_messages;
 create policy "public insert contact" on contact_messages for insert with check (true);
 
--- Order transaction: order + items + pehla event ek saath.
+-- Order transaction: order + items + pehla event + STOCK DECREMENT ek saath.
+-- Stock kam ho to exception ('stock_kam:<slug>') — poora transaction rollback,
+-- order nahi banta. Variant (size+colour) row ho to uska stock bhi ghatta hai.
+-- NOTE: live project par ye block dobara run karna zaroori hai (create or
+-- replace hai, purana function badal jayega, data safe rahega).
 create or replace function create_order(
   p_order_no text, p_customer jsonb, p_items jsonb, p_subtotal numeric,
   p_discount numeric, p_delivery numeric, p_total numeric,
   p_payment text, p_trx_id text, p_note text)
 returns jsonb language plpgsql security definer as $$
-declare v_order_id uuid; item jsonb;
+declare v_order_id uuid; item jsonb; v_product_id uuid; v_stock int; v_qty int;
 begin
   insert into orders(order_no, customer_name, customer_phone, address, area, district, zone,
     subtotal, discount, delivery, total, payment, trx_id, note)
@@ -118,9 +122,23 @@ begin
     p_subtotal, p_discount, p_delivery, p_total, p_payment, p_trx_id, p_note)
   returning id into v_order_id;
   for item in select * from jsonb_array_elements(p_items) loop
+    v_qty := coalesce((item->>'qty')::int,1);
+    select id, stock into v_product_id, v_stock from products
+      where slug = item->>'slug' for update;
+    if v_product_id is null then
+      raise exception 'product_nahi_mila:%', item->>'slug';
+    end if;
+    if v_stock < v_qty then
+      raise exception 'stock_kam:%', item->>'slug';
+    end if;
+    update products set stock = stock - v_qty where id = v_product_id;
+    update product_variants set stock = greatest(stock - v_qty, 0)
+      where product_id = v_product_id
+        and coalesce(size,'') = coalesce(item->>'size','')
+        and coalesce(colour,'') = coalesce(item->>'colour','');
     insert into order_items(order_id, product_slug, name, size, colour, qty, price)
     values (v_order_id, item->>'slug', item->>'name', item->>'size', item->>'colour',
-      coalesce((item->>'qty')::int,1), coalesce((item->>'price')::numeric,0));
+      v_qty, coalesce((item->>'price')::numeric,0));
   end loop;
   insert into order_events(order_id, status, label) values (v_order_id, 'pending', 'Order mil gaya');
   insert into customers(name, phone) values (p_customer->>'name', p_customer->>'phone')

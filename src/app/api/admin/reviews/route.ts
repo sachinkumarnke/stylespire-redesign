@@ -1,28 +1,33 @@
-import { SEED, COUPONS, ok, supabaseConfigured, supa } from "@/server";
-// Admin API: Supabase mode me service-role se data; demo mode me seed data.
-// Asal protection: middleware demo cookie / Supabase session check karta hai,
-// aur Supabase RLS admin policies schema.sql me hain.
-export async function GET() {
-  if (supabaseConfigured()) {
-    const table = ("reviews" as string) === "stock" ? "products" : ("reviews" as string) === "customers" ? "customers" : "reviews";
-    try { return ok(await supa(table + "?select=*")); } catch { /* demo fallback */ }
-  }
-  const demo:any = { products: SEED.products, categories: SEED.categories, orders: [],
-    stock: SEED.products.map((p:any)=>({id:p.id,name:p.name,stock:p.stock})),
-    coupons: COUPONS, customers: [], reviews: SEED.reviews,
-    settings: { announcement:"Cash on Delivery pure Bangladesh me", deliveryDhaka:70, deliveryOutside:130 } };
-  return ok(demo["reviews"] ?? [], true);
-}
-export async function POST(req: Request) {
-  const body = await req.json().catch(()=>({}));
-  if (supabaseConfigured()) {
-    const table = ("reviews" as string) === "stock" ? "products" : "reviews";
-    try { return ok(await supa(table, { method:"POST", body: JSON.stringify(body) })); } catch { /* demo */ }
-  }
-  return ok({ saved:true, ...body }, true);
+import { SEED, ok, fail, supabaseConfigured, supa, requireAdmin, revalidateStore } from "@/server";
+
+export async function GET(req: Request) {
+  const auth = await requireAdmin(req); if (auth instanceof Response) return auth;
+  if (!supabaseConfigured()) return ok(SEED.reviews, true);
+  try { return ok(await supa("reviews?select=*&order=created_at.desc")); }
+  catch (e: any) { return fail(`Reviews load nahi hue: ${e.message}`, 502); }
 }
 export async function PATCH(req: Request) {
-  const body = await req.json().catch(()=>({}));
-  return ok({ saved:true, ...body }, !supabaseConfigured());
+  const auth = await requireAdmin(req); if (auth instanceof Response) return auth;
+  const body = await req.json().catch(() => null);
+  if (!body?.id || body.approved === undefined) return fail("Review id aur approved dein");
+  if (!supabaseConfigured()) return ok({ saved: true, demo: true }, true);
+  try {
+    const [updated] = await supa(`reviews?id=eq.${encodeURIComponent(body.id)}`,
+      { method: "PATCH", body: JSON.stringify({ approved: Boolean(body.approved) }) });
+    if (!updated) return fail("Review nahi mila", 404);
+    revalidateStore();
+    return ok(updated);
+  } catch (e: any) { return fail(`Review update nahi hua: ${e.message}`, 502); }
 }
-export async function DELETE() { return ok({ deleted:true }, !supabaseConfigured()); }
+export async function DELETE(req: Request) {
+  const auth = await requireAdmin(req); if (auth instanceof Response) return auth;
+  const id = new URL(req.url).searchParams.get("id");
+  if (!id) return fail("Review id chahiye");
+  if (!supabaseConfigured()) return ok({ deleted: true, demo: true }, true);
+  try {
+    await supa(`reviews?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: { Prefer: "return=minimal" } });
+    revalidateStore();
+    return ok({ deleted: true });
+  } catch (e: any) { return fail(`Review delete nahi hua: ${e.message}`, 502); }
+}
+export async function POST() { return fail("Review storefront se aata hai", 405); }
