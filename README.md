@@ -1,4 +1,4 @@
-# SachinSpire Collection — Store Redesign Demo
+# StyleSpire Collection — Store Redesign Demo
 
 A men's fashion e-commerce storefront demo built with HTML, CSS and JavaScript.
 
