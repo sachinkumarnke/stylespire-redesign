@@ -44,10 +44,10 @@ function Hero3D({deal}:{deal:any}){
     raf=requestAnimationFrame(tick); return ()=>cancelAnimationFrame(raf);
   },[]);
   return <div className="hero-3d" ref={ref} data-spotlight {...tiltHandlers(10)} aria-label="StyleSpire Collection ke best products">
-    <div className="hero-layer hero-layer-back"><img src={resolveImage("/images/img-02.jpg")} alt="Gift Combo" onError={imgFallback}/></div>
-    <div className="hero-layer hero-layer-mid"><img src={resolveImage("/images/img-03.jpg")} alt="Watch" onError={imgFallback}/></div>
+    <div className="hero-layer hero-layer-back"><img decoding="async" loading="lazy" src={resolveImage("/images/img-02.jpg")} alt="Gift Combo" onError={imgFallback}/></div>
+    <div className="hero-layer hero-layer-mid"><img decoding="async" loading="lazy" src={resolveImage("/images/img-03.jpg")} alt="Watch" onError={imgFallback}/></div>
     <div className="hero-layer hero-layer-front">
-      <img src={resolveImage(deal?.image||"/images/img-01.jpg")} alt={deal?.name||"Panjabi"} onError={imgFallback}/>
+      <img src={resolveImage(deal?.image||"/images/img-01.jpg")} alt={deal?.name||"Panjabi"} loading="eager" fetchPriority="high" decoding="async" onError={imgFallback}/>
       {deal&&<Link href={`/product/${deal.slug}`} className="float-card glass glow-border">
         <span className="eyebrow" style={{margin:0}}><Icon name="spark" size={14}/> Bestseller</span>
         <b>{deal.name}</b>
@@ -84,7 +84,7 @@ function DealCube({items}:{items:any[]}){
       style={{touchAction:"pan-y",cursor:"grab"}}>
     <div className="cube" style={{transform:`rotateX(-8deg) rotateY(${deg}deg)`}}>
       {faces.map((p:any,i:number)=><div key={p.id} className="cube-face" style={{transform:`rotateY(${i*90}deg) translateZ(var(--cube-z,150px))`}}>
-        <img src={resolveImage(p.image)} alt={p.name} loading="lazy" draggable={false} onError={imgFallback}/>
+        <img decoding="async" src={resolveImage(p.image)} alt={p.name} loading="lazy" draggable={false} onError={imgFallback}/>
         <Link href={`/product/${p.slug}`} className="cube-label glass"><b>{p.name}</b><span className="price">{money(p.price)}</span></Link>
       </div>)}
     </div>
@@ -151,7 +151,7 @@ export function HomePage(){
       <div className="coverflow" role="list" aria-label="Categories">
         {categories.map((c:any)=>{const count=products.filter((p:any)=>p.category===c.slug).length;
           return <Link key={c.slug} href={`/category/${c.slug}`} className="cat-card tilt-card spotlight reveal" role="listitem" data-spotlight {...tiltHandlers(6)}>
-            <img src={resolveImage(c.image)} alt={c.name} loading="lazy" onError={imgFallback}/>
+            <img decoding="async" src={resolveImage(c.image)} alt={c.name} loading="lazy" onError={imgFallback}/>
             <div><h3 style={{margin:0}}>{c.name}</h3><span className="count-pill">{count} products <span aria-hidden="true">→</span></span></div></Link>})}
       </div>
     </div></section>
@@ -294,7 +294,7 @@ export function CategoriesPage(){
       {categories.map((c:any)=><article key={c.slug}
           className={`cat-card tilt-card spotlight reveal ${c.slug==="gift-combo"?"cat-span-2":""}`} data-spotlight {...tiltHandlers(5)}>
         <Link href={`/category/${c.slug}`} aria-label={c.name}>
-          <img src={resolveImage(c.image)} alt={c.name} loading="lazy" onError={imgFallback}/></Link>
+          <img decoding="async" src={resolveImage(c.image)} alt={c.name} loading="lazy" onError={imgFallback}/></Link>
         <div><h3 style={{margin:0}}><Link href={`/category/${c.slug}`}>{c.name}</Link></h3>
           {c.subs.length>0&&<span className="cat-subs">{c.subs.map((sub:any)=>
             <Link key={sub.slug} className="chip chip-sm" href={`/category/${c.slug}/${sub.slug}`}>{sub.name}</Link>)}</span>}
@@ -386,7 +386,7 @@ export function ListingPage({title,base,crumb,catSlug,hero}:{title:string;base:a
   const heroInfo=hero?LISTING_HEROES[hero]:null;
   return <main className="wrap section" style={{paddingTop:10}}>
     <p className="breadcrumb">{crumb}</p>
-    {cat?<div className="cat-hero spotlight reveal" data-spotlight><img src={resolveImage(cat.image)} alt="" onError={imgFallback}/>
+    {cat?<div className="cat-hero spotlight reveal" data-spotlight><img decoding="async" loading="lazy" src={resolveImage(cat.image)} alt="" onError={imgFallback}/>
       <div className="cat-hero-in"><p className="eyebrow">Category</p><h1>{title}</h1>
       <p>{cat.name} collection — premium quality, Cash on Delivery, 7 din easy return.</p>
       <span className="count-pill">{base.length} products</span></div></div>
@@ -443,7 +443,7 @@ export function FewProductsExtras({cat,exclude}:{cat:any;exclude:any[]}){
     <h2 style={{marginTop:36}}>Related <span className="gold">Categories</span></h2>
     <div className="cat-grid" style={{marginTop:16}}>
       {related.map((c:any)=><Link key={c.slug} href={`/category/${c.slug}`} className="cat-card tilt-card spotlight reveal" data-spotlight {...tiltHandlers(5)}>
-        <img src={resolveImage(c.image)} alt={c.name} loading="lazy" onError={imgFallback}/>
+        <img decoding="async" src={resolveImage(c.image)} alt={c.name} loading="lazy" onError={imgFallback}/>
         <div><h3 style={{margin:0}}>{c.name}</h3><span className="count-pill">{products.filter((p:any)=>p.category===c.slug).length} products →</span></div></Link>)}
     </div>
     <h2 style={{marginTop:36}}>You may also <span className="gold">like</span></h2>
@@ -525,11 +525,11 @@ export function ProductPage({slug}:{slug:string}){
           onTouchStart={e=>{touchX.current=e.touches[0].clientX}}
           onTouchEnd={e=>{const dx=e.changedTouches[0].clientX-touchX.current;
             if(Math.abs(dx)>42) setImg(i=>Math.min(gallery.length-1,Math.max(0,i+(dx<0?1:-1))));}}>
-          <img src={resolveImage(gallery[img])} alt={p.name} onError={imgFallback}
+          <img decoding="async" loading="lazy" src={resolveImage(gallery[img])} alt={p.name} onError={imgFallback}
             style={zoom?{transform:"scale(1.6)",transformOrigin:"var(--mx,50%) var(--my,50%)"}:{transition:"transform .35s ease"}}/>
           {off>0&&<span className="off-badge">{off}% OFF</span>}
         </div>
-        {gallery.length>1&&<div className="thumbs">{gallery.map((g:string,i:number)=><button key={i} className={img===i?"active":""} onClick={()=>setImg(i)} aria-label={`Photo ${i+1}`} aria-pressed={img===i}><img src={resolveImage(g)} alt="" onError={imgFallback}/></button>)}</div>}
+        {gallery.length>1&&<div className="thumbs">{gallery.map((g:string,i:number)=><button key={i} className={img===i?"active":""} onClick={()=>setImg(i)} aria-label={`Photo ${i+1}`} aria-pressed={img===i}><img decoding="async" loading="lazy" src={resolveImage(g)} alt="" onError={imgFallback}/></button>)}</div>}
         <p className="muted" style={{fontSize:".85rem"}}>Photo par hover karein zoom ke liye, mobile par swipe karein.</p></div>
       <div className="product-info-sticky">
         <span className="card-cat">{catName(p.category)}{p.sub?` · ${subName(p.category,p.sub)}`:""}</span>

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: { default:"StyleSpire Collection — Men's Fashion, Cash on Delivery", template:"%s — StyleSpire Collection" },
   description:"Panjabi, gift combo, shirt, T-shirt, watch aur perfume — Cash on Delivery pure Bangladesh me. Dikhna hai royal, kharcha smart.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://stylespire-redesign.netlify.app"),
-  openGraph: { title:"StyleSpire Collection", description:"Men's fashion, Cash on Delivery pure Bangladesh me.", type:"website", images:["/images/img-02.jpg"] },
+  openGraph: { title:"StyleSpire Collection", description:"Men's fashion, Cash on Delivery pure Bangladesh me.", type:"website", images:[`${process.env.NEXT_PUBLIC_SITE_URL || "https://stylespire-redesign.netlify.app"}/api/images/img-02.jpg`] },
   twitter: { card:"summary_large_image", title:"StyleSpire Collection", description:"Men's fashion, Cash on Delivery." },
   icons: { icon: resolveImage("/images/img-03.jpg") },
 };

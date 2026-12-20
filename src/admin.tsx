@@ -381,7 +381,7 @@ export function AdminProductsPage() {
       <div className="table-wrap admin-table-wrap"><table className="admin-table">
         <thead><tr><th>Photo</th><th>Naam</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
         <tbody>{list.map((p: any) => <tr key={p.id}>
-          <td><img src={resolveImage(p.image)} alt="" style={{ width: 48, height: 58, objectFit: "cover", borderRadius: 8 }} onError={imgFallback} /></td>
+          <td><img decoding="async" loading="lazy" src={resolveImage(p.image)} alt="" style={{ width: 48, height: 58, objectFit: "cover", borderRadius: 8 }} onError={imgFallback} /></td>
           <td><b>{p.name}</b><div className="muted">{p.sku}</div></td><td>{catName(p.category)}</td>
           <td>{money(p.price)}</td>
           <td><input type="number" defaultValue={p.stock} key={`${p.id}-${p.stock}`} className={p.stock <= 5 ? "low admin-stock-input" : "admin-stock-input"}
@@ -390,7 +390,7 @@ export function AdminProductsPage() {
             <button className="btn btn-outline btn-sm" onClick={() => setConfirmId(p.id)}>Delete</button></td>
         </tr>)}</tbody></table></div>
       <div className="admin-cards">{list.map((p: any) => <div className="admin-card panel" key={p.id}>
-        <img src={resolveImage(p.image)} alt="" onError={imgFallback} />
+        <img decoding="async" loading="lazy" src={resolveImage(p.image)} alt="" onError={imgFallback} />
         <div><b>{p.name}</b><div className="muted">{catName(p.category)} · {money(p.price)}</div>
           <div className={p.stock <= 5 ? "low" : "muted"}>Stock: {p.stock}</div>
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
@@ -489,7 +489,7 @@ export function AdminProductFormPage({ id }: { id?: string }) {
         Supabase Storage bucket product-images me upload karke uska public URL yahan paste kar sakte hain.</p>
       <div className="admin-image-list">
         {images.map((img: string, i: number) => <div className="admin-image-item" key={`${img}-${i}`}>
-          <img src={resolveImage(img)} alt="" onError={imgFallback} />
+          <img decoding="async" loading="lazy" src={resolveImage(img)} alt="" onError={imgFallback} />
           <span className="muted">{i === 0 ? "Cover" : `#${i + 1}`}</span>
           <div style={{ display: "flex", gap: 4 }}>
             <button type="button" className="icon-btn" aria-label="Photo upar" onClick={() => moveImage(i, -1)}><LocalIcon d={PATHS.up} size={16} /></button>
@@ -637,7 +637,7 @@ export function AdminOrderDetailPage({ id }: { id: string }) {
     <div className="two-col" style={{ marginTop: 18 }}>
       <div className="panel admin-invoice"><h3>Invoice — {order.orderNo}</h3>
         {order.items.map((l: any, i: number) => <div className="cart-line" key={i}>
-          <img src={resolveImage(l.image)} alt="" onError={imgFallback} />
+          <img decoding="async" loading="lazy" src={resolveImage(l.image)} alt="" onError={imgFallback} />
           <div><b>{l.name}</b><div className="muted">{l.size && `Size ${l.size} · `}{l.colour} · ×{l.qty}</div>
             <b>{money(l.price * l.qty)}</b></div></div>)}
         <div className="summary-row"><span>Subtotal</span><b>{money(order.subtotal)}</b></div>

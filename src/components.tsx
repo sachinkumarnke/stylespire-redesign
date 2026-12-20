@@ -50,7 +50,7 @@ export function ProductCard({p,rank,variants}:{p:any;rank?:number;variants?:any[
   const wish=()=>{ toggleWish(cur.id); setPop(true); setTimeout(()=>setPop(false),450); };
   return <article className="card tilt-card spotlight reveal" data-spotlight {...tiltHandlers(7)}>
     <div className="card-img" style={{aspectRatio:"4/5"}}>
-      <Link href={`/product/${cur.slug}`} aria-label={cur.name}><img src={resolveImage(cur.image)} alt={cur.name} loading="lazy" onError={imgFallback}/></Link>
+      <Link href={`/product/${cur.slug}`} aria-label={cur.name}><img decoding="async" src={resolveImage(cur.image)} alt={cur.name} loading="lazy" onError={imgFallback}/></Link>
       {off>0?<span className="off-badge">{off}% OFF</span>
         :rank?<span className="tag-badge">#{rank} Best Seller</span>
         :cur.tags?.[0]&&<span className="tag-badge">{cur.tags[0].replace("-"," ")}</span>}
@@ -236,7 +236,7 @@ export function Header(){
           </div>
           {q.trim()&&suggestions.length===0&&<p className="muted" style={{margin:"10px 2px"}}>Kuch nahi mila — dusra naam try karein, jaise kurta, shirt, ghadi.</p>}
           {suggestions.length>0&&<div className="suggest" style={{position:"static"}}>{suggestions.map((p:any)=>
-            <Link key={p.id} href={`/product/${p.slug}`} onClick={()=>{setQ("");setSearchOpen(false);}}><img src={resolveImage(p.image)} alt="" onError={imgFallback}/><span>{p.name}<br/><b>{money(p.price)}</b></span></Link>)}
+            <Link key={p.id} href={`/product/${p.slug}`} onClick={()=>{setQ("");setSearchOpen(false);}}><img decoding="async" loading="lazy" src={resolveImage(p.image)} alt="" onError={imgFallback}/><span>{p.name}<br/><b>{money(p.price)}</b></span></Link>)}
             <button type="button" onClick={goSearch} style={{background:"none",border:"none",color:"var(--emerald2)",fontWeight:800,minHeight:44,textAlign:"left",cursor:"pointer"}}>Saare results dekhein →</button></div>}
           {!q.trim()&&<div className="chips" aria-label="Popular search">
             {["Panjabi","Gift Combo","Shirt","Ghadi","Perfume"].map(s=>
@@ -248,7 +248,7 @@ export function Header(){
         <div className="wrap mega-grid">
           {categories.map((c:any)=><div key={c.slug} className="mega-col">
             <Link href={`/category/${c.slug}`} className="mega-cat" style={{fontWeight:800,color:"var(--text)"}}>
-              <img src={resolveImage(c.image)} alt="" loading="lazy" onError={imgFallback}/><span>{c.name}</span></Link>
+              <img decoding="async" src={resolveImage(c.image)} alt="" loading="lazy" onError={imgFallback}/><span>{c.name}</span></Link>
             {c.subs.map((s:any)=><Link key={s.slug} href={`/category/${c.slug}/${s.slug}`}>{s.name}</Link>)}
           </div>)}
           <div className="mega-col"><Link href="/categories" style={{fontWeight:800,color:"var(--emerald2)"}}>Saari Categories →</Link>
@@ -274,7 +274,7 @@ export function Header(){
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><h3>{t(lang,"cart")} ({cartCount(cart)})</h3>
         <button className="icon-btn" aria-label="Close" onClick={()=>setCartOpen(false)}><Icon name="close" size={20}/></button></div>
         {cart.length===0?<div className="empty empty-state"><div className="empty-ic"><Icon name="cart" size={34}/></div><p>Cart khaali hai</p><Link className="btn" href="/shop">Shopping karein</Link></div>
-        :<>{cart.map((l:any,i:number)=><div className="cart-line" key={i}><img src={resolveImage(l.image)} alt="" onError={imgFallback}/>
+        :<>{cart.map((l:any,i:number)=><div className="cart-line" key={i}><img decoding="async" loading="lazy" src={resolveImage(l.image)} alt="" onError={imgFallback}/>
           <div><b>{l.name}</b><div className="muted">{l.size&&`Size ${l.size} · `}{l.colour} · ×{l.qty}</div><b>{money(l.price*l.qty)}</b></div></div>)}
           <div className="summary-row"><span>Subtotal</span><b>{money(cartSubtotal(cart))}</b></div>
           <Link className="btn btn-block" href="/cart">View Cart</Link>

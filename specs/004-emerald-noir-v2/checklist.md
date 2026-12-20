@@ -70,3 +70,17 @@ Rule: Section 1/2/3 me ek bhi FAIL = merge nahi, pehle fix. Har section PASS/FAI
 - Chip: FAIL ("Demo mode" label); coupon SPIRE10 -50 PASS, galat coupon error PASS
 - Cleanup: order cancelled, DB 31 products no TEST, gift combo 1100 stock 18 PASS
 - Supabase create_order stock-decrement function updated live: Success
+
+## Performance fix (Lighthouse Performance 24)
+- Images: data-URI map (src/images.ts 723KB) -> Supabase Storage public URLs product-images/img-01..14.jpg; FALLBACK storage img-01; no base64 in src (grep 0).
+- Hero front image eager+fetchPriority high; all other imgs loading=lazy decoding=async; preconnect+dns-prefetch supabase domain; fonts display swap (already).
+- Build PASS; First Load JS home ~138kB (before ~675kB), shared 103kB.
+- Home HTML 88,503 bytes (before ~2.3MB), data:image count 0; /shop 30,815; /category/panjabi 31,325; /admin/login 16,223 — sab 200.
+- API products image = storage URL, no embedded data.
+- Note: storage bucket upload parent parallel kar raha hai; upload complete hue bina storage URL 400 dega — deploy se pehle 14 images verify karna.
+
+## Performance fix route change (storage upload blocked)
+- Supabase Storage bucket product-images PUBLIC ready, lekin browser file upload policy-denied (0 files, storage URL 400) — images storage par point NAHI karte (broken hota).
+- Route change: base64 data server-only src/images-data.ts (640px q68, ~551KB JPEG) me, cached server API /api/images/img-01..14.jpg (image/jpeg, Cache-Control public max-age=31536000 immutable, ETag) se serve; client src/images.ts tiny resolver /images/img-XX.jpg -> /api/images/img-XX.jpg.
+- Storage preconnect/dns-prefetch hataya; OG image site /api/images/img-02.jpg absolute.
+- Storage migration baad me jab upload route available ho.
