@@ -6,3 +6,5 @@ out
 !.env.example
 .netlify
 *.log
+# Product photos src/images.ts me embedded data URIs hain (GitHub text-push); JPG push nahi karne
+public/images/*.jpg

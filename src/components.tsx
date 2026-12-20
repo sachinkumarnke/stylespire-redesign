@@ -3,9 +3,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CONFIG, money, catName } from "./data";
+import { resolveImage, FALLBACK_IMAGE } from "./images";
 import { useStore, cartCount, cartSubtotal, t } from "./store";
 
-export const imgFallback = (e:any)=>{ e.currentTarget.src="/images/img-02.jpg"; };
+export const imgFallback = (e:any)=>{ if(e.currentTarget.src!==FALLBACK_IMAGE) e.currentTarget.src=FALLBACK_IMAGE; };
 export function Stars({n}:{n:number}){ return <span className="rating">{"★".repeat(Math.round(n))}{"☆".repeat(5-Math.round(n))} {n}</span> }
 
 export function ProductCard({p}:{p:any}){
@@ -15,7 +16,7 @@ export function ProductCard({p}:{p:any}){
   const add=(size="")=>{ addToCart(p,size,p.colours?.[0]||""); setSizeOpen(false); };
   return <article className="card">
     <div className="card-img">
-      <Link href={`/product/${p.slug}`} aria-label={p.name}><img src={p.image} alt={p.name} loading="lazy" onError={imgFallback}/></Link>
+      <Link href={`/product/${p.slug}`} aria-label={p.name}><img src={resolveImage(p.image)} alt={p.name} loading="lazy" onError={imgFallback}/></Link>
       {off>0&&<span className="off-badge">{off}% OFF</span>}
       {p.tags?.[0]&&<span className="tag-badge">{p.tags[0].replace("-"," ")}</span>}
       <button className={`heart ${wishlist.includes(p.id)?"on":""}`} aria-label="Wishlist" onClick={()=>toggleWish(p.id)}>{wishlist.includes(p.id)?"♥":"♡"}</button>
@@ -60,7 +61,7 @@ export function Header(){
       onChange={e=>setQ(e.target.value)}
       onKeyDown={e=>{if(e.key==="Enter"&&q.trim()){router.push(`/search?q=${encodeURIComponent(q)}`);setQ("")}}}/>
     {suggestions.length>0&&<div className="suggest">{suggestions.map((p:any)=>
-      <Link key={p.id} href={`/product/${p.slug}`} onClick={()=>setQ("")}><img src={p.image} alt="" onError={imgFallback}/><span>{p.name}<br/><b>{money(p.price)}</b></span></Link>)}
+      <Link key={p.id} href={`/product/${p.slug}`} onClick={()=>setQ("")}><img src={resolveImage(p.image)} alt="" onError={imgFallback}/><span>{p.name}<br/><b>{money(p.price)}</b></span></Link>)}
       <Link href={`/search?q=${encodeURIComponent(q)}`} onClick={()=>setQ("")}><b>Saare results dekhein →</b></Link></div>}
   </div>;
   return <>
@@ -115,7 +116,7 @@ export function Header(){
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><h3>{t(lang,"cart")} ({cartCount(cart)})</h3>
         <button className="icon-btn" aria-label="Close" onClick={()=>setCartOpen(false)}>✕</button></div>
         {cart.length===0?<div className="empty"><div className="big">🛒</div><p>Cart khaali hai</p><Link className="btn" href="/shop">Shopping karein</Link></div>
-        :<>{cart.map((l:any,i:number)=><div className="cart-line" key={i}><img src={l.image} alt="" onError={imgFallback}/>
+        :<>{cart.map((l:any,i:number)=><div className="cart-line" key={i}><img src={resolveImage(l.image)} alt="" onError={imgFallback}/>
           <div><b>{l.name}</b><div className="muted">{l.size&&`Size ${l.size} · `}{l.colour} · ×{l.qty}</div><b>{money(l.price*l.qty)}</b></div></div>)}
           <div className="summary-row"><span>Subtotal</span><b>{money(cartSubtotal(cart))}</b></div>
           <Link className="btn btn-block" href="/cart">View Cart</Link>

@@ -1,4 +1,5 @@
 // Seed data + single config. Currency/phone/coupon/delivery yahin se badlein.
+import { resolveImage } from "./images";
 export const CONFIG = {
   brand: "StyleSpire Collection",
   tagline: "Dikhna hai royal, kharcha smart",
@@ -1389,3 +1390,6 @@ export const REVIEWS = [
 export const COUPONS = [{code:"SPIRE10",percent:10,active:true},{code:"EID15",percent:15,active:true}];
 export const catName = (slug:string) => CATEGORIES.find(c=>c.slug===slug)?.name || slug;
 export const subName = (cat:string, sub:string) => CATEGORIES.find(c=>c.slug===cat)?.subs.find(s=>s.slug===sub)?.name || sub;
+// Embedded data-URI images: /images/img-XX.jpg paths ko data URI me badlo (GitHub text-push ke liye).
+for (const c of CATEGORIES) c.image = resolveImage(c.image);
+for (const p of PRODUCTS) { p.image = resolveImage(p.image); if (Array.isArray(p.images)) p.images = p.images.map((i:string)=>resolveImage(i)); }

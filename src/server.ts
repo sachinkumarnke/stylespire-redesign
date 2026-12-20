@@ -1,5 +1,6 @@
 // Server-only helpers. SUPABASE_SERVICE_ROLE_KEY kabhi client ko nahi jata.
 import seed from "./seed.json";
+import { resolveImage } from "./images";
 export const supabaseConfigured = () => Boolean((process.env.NEXT_PUBLIC_SUPABASE_URL||process.env.SUPABASE_URL) && process.env.SUPABASE_SERVICE_ROLE_KEY);
 export async function supa(path:string, init:any={}) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
@@ -15,6 +16,9 @@ export async function supa(path:string, init:any={}) {
 export const ok = (data:any, demo=false) => Response.json({ ok:true, data, error:null, ...(demo?{demo:true}:{}) });
 export const fail = (error:string, status=400) => Response.json({ ok:false, data:null, error }, { status });
 export const SEED:any = seed;
+// Demo/API responses me bhi embedded data-URI images bhejo.
+for (const c of SEED.categories||[]) c.image = resolveImage(c.image);
+for (const p of SEED.products||[]) { p.image = resolveImage(p.image); if (Array.isArray(p.images)) p.images = p.images.map((i:string)=>resolveImage(i)); }
 export const COUPONS = [{code:"SPIRE10",percent:10,active:true},{code:"EID15",percent:15,active:true}];
 export const orderNo = () => "SS-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+Math.floor(1000+Math.random()*9000);
 export function filterProducts(list:any[], sp:URLSearchParams) {

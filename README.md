@@ -87,3 +87,17 @@ Sab API response `{ok, data, error}` format me, demo mode me `{demo:true}` extra
   schema+seed run hua ya nahi dekhein. Keys na hon to site demo mode me chalti rahegi.
 - **Admin login nahi khul raha:** demo login upar diya hai; middleware demo cookie
   (`ss_demo_admin`) allow karta hai, Supabase session bhi.
+
+## Product images (embedded data URIs)
+GitHub push tool sirf text files leta hai, isliye 14 product photos
+(max-width 640px, JPEG quality 68, kul ~541KB) `src/images.ts` me base64
+data URIs ke roop me embedded hain. `resolveImage()` helper
+`/images/img-XX.jpg` path ko data URI me badal deta hai; http/https URL aur
+data URI as-is pass ho jate hain. `public/images/*.jpg` sirf local rakhe hain,
+GitHub par push NAHI karne (`.gitignore` me hain). `supabase/seed.sql` me
+image paths `/images/img-XX.jpg` hi hain — API/storefront unhe data URI me
+resolve kar deta hai. Baad me asal setup me photos Supabase Storage
+(`product-images` bucket) me upload karke DB me unke public URLs daal dein,
+phir `src/images.ts` hata sakte hain. Note: OpenGraph image abhi
+`/images/img-02.jpg` path hai (crawler ko asal URL chahiye) — Storage URL
+milte hi `src/app/layout.tsx` me wo daal dein.

@@ -3,6 +3,7 @@ import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import { Header, Footer, BottomNav, Toast, WhatsAppFloat } from "@/components";
 import { Suspense } from "react";
+import { resolveImage } from "@/images";
 
 const playfair = Playfair_Display({ subsets:["latin"], variable:"--font-serif", display:"swap" });
 const inter = Inter({ subsets:["latin"], variable:"--font-sans", display:"swap" });
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://stylespire-redesign.netlify.app"),
   openGraph: { title:"StyleSpire Collection", description:"Men's fashion, Cash on Delivery pure Bangladesh me.", type:"website", images:["/images/img-02.jpg"] },
   twitter: { card:"summary_large_image", title:"StyleSpire Collection", description:"Men's fashion, Cash on Delivery." },
-  icons: { icon:"/images/img-03.jpg" },
+  icons: { icon: resolveImage("/images/img-03.jpg") },
 };
 export default function RootLayout({ children }:{ children:React.ReactNode }) {
   return <html lang="en" data-theme="dark" suppressHydrationWarning>

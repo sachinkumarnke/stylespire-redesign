@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CONFIG, money, catName, subName } from "./data";
 import { useStore } from "./store";
 import { ProductCard, Stars, Empty, useTitle, imgFallback } from "./components";
+import { resolveImage } from "./images";
 
 const byTag=(products:any[],tag:string)=>products.filter((p:any)=>p.tags?.includes(tag));
 
@@ -36,9 +37,9 @@ export function HomePage(){
         </div>
       </div>
       <div className="hero-collage">
-        <img src="/images/img-01.jpg" alt="Panjabi" onError={imgFallback}/>
-        <img src="/images/img-02.jpg" alt="Gift Combo" onError={imgFallback}/>
-        <img src="/images/img-03.jpg" alt="Watch" onError={imgFallback}/>
+        <img src={resolveImage("/images/img-01.jpg")} alt="Panjabi" onError={imgFallback}/>
+        <img src={resolveImage("/images/img-02.jpg")} alt="Gift Combo" onError={imgFallback}/>
+        <img src={resolveImage("/images/img-03.jpg")} alt="Watch" onError={imgFallback}/>
         <div className="float-card">★ Bestseller · {money(deal?.price||1100)} · Save {money((deal?.compareAt||1350)-(deal?.price||1100))}</div>
       </div>
     </div></section>
@@ -48,7 +49,7 @@ export function HomePage(){
       <div className="cat-grid" style={{marginTop:22}}>
         {categories.map((c:any)=>{const count=products.filter((p:any)=>p.category===c.slug).length;
           return <Link key={c.slug} href={`/category/${c.slug}`} className="cat-card">
-            <img src={c.image} alt={c.name} loading="lazy" onError={imgFallback}/>
+            <img src={resolveImage(c.image)} alt={c.name} loading="lazy" onError={imgFallback}/>
             <div><h3 style={{margin:0}}>{c.name}</h3><span>{count} products →</span></div></Link>})}
       </div>
     </div></section>
@@ -61,7 +62,7 @@ export function HomePage(){
             <div className="countdown"><div><b>{hh}</b>Hours</div><div><b>{mm}</b>Min</div><div><b>{ss}</b>Sec</div></div>
             <div style={{display:"flex",gap:10,flexWrap:"wrap"}}><Link className="btn" href={`/product/${deal?.slug}`}>Abhi Order Karein</Link>
             <Link className="btn btn-outline" href="/offers">Saare Offers</Link></div></div>
-          <img src={deal?.image} alt={deal?.name} style={{borderRadius:20,aspectRatio:"4/3",objectFit:"cover",width:"100%"}} onError={imgFallback}/>
+          <img src={resolveImage(deal?.image)} alt={deal?.name} style={{borderRadius:20,aspectRatio:"4/3",objectFit:"cover",width:"100%"}} onError={imgFallback}/>
         </div></div>
     </div></section>
 
@@ -123,7 +124,7 @@ export function CategoriesPage(){
     <p className="eyebrow">Saari Categories</p><h1>Category <span className="gold">chunein</span></h1>
     <div className="cat-grid" style={{marginTop:24}}>
       {categories.map((c:any)=><Link key={c.slug} href={`/category/${c.slug}`} className="cat-card">
-        <img src={c.image} alt={c.name} loading="lazy" onError={imgFallback}/>
+        <img src={resolveImage(c.image)} alt={c.name} loading="lazy" onError={imgFallback}/>
         <div><h3 style={{margin:0}}>{c.name}</h3><span>{products.filter((p:any)=>p.category===c.slug).length} products{c.subs.length?` · ${c.subs.map((s:any)=>s.name).join(", ")}`:""} →</span></div></Link>)}
     </div></main>;
 }
@@ -267,8 +268,8 @@ export function ProductPage({slug}:{slug:string}){
     <p className="breadcrumb"><Link href="/">Home</Link> &gt; <Link href={`/category/${p.category}`}>{catName(p.category)}</Link>
       {p.sub&&<> &gt; <Link href={`/category/${p.category}/${p.sub}`}>{subName(p.category,p.sub)}</Link></>} &gt; {p.name}</p>
     <div className="product-grid">
-      <div><div className="gallery-main"><img src={gallery[img]} alt={p.name} onError={imgFallback}/></div>
-        <div className="thumbs">{gallery.map((g:string,i:number)=><button key={i} className={img===i?"active":""} onClick={()=>setImg(i)} aria-label={`Photo ${i+1}`}><img src={g} alt="" onError={imgFallback}/></button>)}</div></div>
+      <div><div className="gallery-main"><img src={resolveImage(gallery[img])} alt={p.name} onError={imgFallback}/></div>
+        <div className="thumbs">{gallery.map((g:string,i:number)=><button key={i} className={img===i?"active":""} onClick={()=>setImg(i)} aria-label={`Photo ${i+1}`}><img src={resolveImage(g)} alt="" onError={imgFallback}/></button>)}</div></div>
       <div>
         <span className="card-cat">{catName(p.category)}{p.sub?` · ${subName(p.category,p.sub)}`:""}</span>
         <h1 style={{fontSize:"clamp(1.7rem,4vw,2.6rem)"}}>{p.name}</h1>

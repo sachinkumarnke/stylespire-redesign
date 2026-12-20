@@ -6,6 +6,7 @@ import { CONFIG, money } from "./data";
 import { useStore, cartSubtotal } from "./store";
 import { ProductCard, Empty, useTitle, imgFallback } from "./components";
 import { api } from "./api";
+import { resolveImage } from "./images";
 
 export function totals(cart:any[],coupon:any,zone:string,settings:any){
   const subtotal=cartSubtotal(cart);
@@ -55,7 +56,7 @@ export function CartPage(){
     {cart.length===0?<Empty icon="🛒" text="Cart khaali hai — kuch pasand karke add karein" cta="Shopping Karein" href="/shop"/>
     :<div className="two-col" style={{marginTop:22}}><div className="panel">
       {cart.map((l:any,i:number)=><div className="cart-line" key={i}>
-        <Link href={`/product/${l.slug}`}><img src={l.image} alt={l.name} onError={imgFallback}/></Link>
+        <Link href={`/product/${l.slug}`}><img src={resolveImage(l.image)} alt={l.name} onError={imgFallback}/></Link>
         <div style={{flex:1}}><Link href={`/product/${l.slug}`}><b>{l.name}</b></Link>
           <div className="muted">{l.size&&`Size ${l.size} · `}{l.colour}</div>
           <div style={{display:"flex",gap:12,alignItems:"center",marginTop:8,flexWrap:"wrap"}}>
@@ -168,7 +169,7 @@ export function OrderSuccessPage({orderNo}:{orderNo:string}){
       <p className="muted">Hum call karke confirm karenge. Expected delivery: <b>{eta}</b> tak.
       {order.payment==="cod"&&<> Delivery par <b>{money(order.total)}</b> cash dein.</>}</p></div>
     <div className="panel" style={{marginTop:22}}>
-      {order.items.map((l:any,i:number)=><div className="cart-line" key={i}><img src={l.image} alt="" onError={imgFallback}/>
+      {order.items.map((l:any,i:number)=><div className="cart-line" key={i}><img src={resolveImage(l.image)} alt="" onError={imgFallback}/>
         <div><b>{l.name}</b><div className="muted">{l.size&&`Size ${l.size} · `}{l.colour} · ×{l.qty}</div><b>{money(l.price*l.qty)}</b></div></div>)}
       <div className="summary-row"><span>Subtotal</span><b>{money(order.subtotal)}</b></div>
       {order.discount>0&&<div className="summary-row"><span>Discount</span><b className="save">−{money(order.discount)}</b></div>}

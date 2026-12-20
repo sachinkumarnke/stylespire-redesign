@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { CONFIG, money, catName } from "./data";
 import { useStore } from "./store";
 import { Empty, useTitle, imgFallback } from "./components";
+import { resolveImage } from "./images";
 
 const NAV=[["/admin","📊 Dashboard"],["/admin/products","👕 Products"],["/admin/categories","▦ Categories"],
 ["/admin/orders","📦 Orders"],["/admin/stock","🏷 Stock"],["/admin/coupons","🎟 Coupons"],
@@ -88,7 +89,7 @@ export function AdminProductsPage(){
     <input placeholder="Product search…" value={q} onChange={e=>setQ(e.target.value)} style={{margin:"14px 0"}}/>
     <div className="table-wrap"><table><thead><tr><th>Photo</th><th>Naam</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
     <tbody>{list.map((p:any)=><tr key={p.id}>
-      <td><img src={p.image} alt="" style={{width:48,height:58,objectFit:"cover",borderRadius:8}} onError={imgFallback}/></td>
+      <td><img src={resolveImage(p.image)} alt="" style={{width:48,height:58,objectFit:"cover",borderRadius:8}} onError={imgFallback}/></td>
       <td><b>{p.name}</b><div className="muted">{p.sku}</div></td><td>{catName(p.category)}</td>
       <td>{money(p.price)}</td><td className={p.stock<=5?"low":""}>{p.stock}</td>
       <td><Link className="btn btn-outline btn-sm" href={`/admin/products/${p.id}`}>Edit</Link>{" "}
@@ -132,7 +133,7 @@ export function AdminProductFormPage({id}:{id?:string}){
         <div className="field"><label>Tags (comma se)</label><input value={(form.tags||[]).join(",")} onChange={e=>set("tags",e.target.value.split(",").map((s:string)=>s.trim()).filter(Boolean))}/></div>
       </div>
       <div className="field"><label>Description</label><textarea rows={3} value={form.description} onChange={e=>set("description",e.target.value)}/></div>
-      <img src={form.image} alt="" style={{width:140,aspectRatio:"4/5",objectFit:"cover",borderRadius:14,marginBottom:14}} onError={imgFallback}/>
+      <img src={resolveImage(form.image)} alt="" style={{width:140,aspectRatio:"4/5",objectFit:"cover",borderRadius:14,marginBottom:14}} onError={imgFallback}/>
       <div style={{display:"flex",gap:10}}><button className="btn">Save Karein</button>
       <Link className="btn btn-outline" href="/admin/products">Cancel</Link></div>
     </form></AdminShell>;
@@ -183,7 +184,7 @@ export function AdminOrderDetailPage({id}:{id:string}){
   return <AdminShell><h1>{order.orderNo}</h1>
     <div className="two-col" style={{marginTop:18}}>
       <div className="panel"><h3>Items</h3>
-        {order.items.map((l:any,i:number)=><div className="cart-line" key={i}><img src={l.image} alt="" onError={imgFallback}/>
+        {order.items.map((l:any,i:number)=><div className="cart-line" key={i}><img src={resolveImage(l.image)} alt="" onError={imgFallback}/>
           <div><b>{l.name}</b><div className="muted">{l.size&&`Size ${l.size} · `}{l.colour} · ×{l.qty}</div><b>{money(l.price*l.qty)}</b></div></div>)}
         <div className="summary-row"><span>Subtotal</span><b>{money(order.subtotal)}</b></div>
         {order.discount>0&&<div className="summary-row"><span>Discount</span><b>−{money(order.discount)}</b></div>}
