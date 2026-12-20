@@ -63,3 +63,10 @@ Rule: Section 1/2/3 me ek bhi FAIL = merge nahi, pehle fix. Har section PASS/FAI
 - [ ] Preview link (redesign/v2 branch)
 - [ ] Main merge nahi, owner approval ke baad hi
 - [ ] FAIL list + dependency report
+
+## Phase A live proof (main, 2026-12-20) — FAILs found, fixed in v2 code
+- Admin edit incognito: FAIL (localStorage only, API me product nahi)
+- Order SS-20261220-9279 total 519 PASS; stock 10->10 FAIL; shipped timeline PASS
+- Chip: FAIL ("Demo mode" label); coupon SPIRE10 -50 PASS, galat coupon error PASS
+- Cleanup: order cancelled, DB 31 products no TEST, gift combo 1100 stock 18 PASS
+- Supabase create_order stock-decrement function updated live: Success
