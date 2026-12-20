@@ -7,6 +7,7 @@ import { useStore, cartSubtotal } from "./store";
 import { ProductCard, Empty, useTitle, imgFallback } from "./components";
 import { api } from "./api";
 import { resolveImage } from "./images";
+import { Icon } from "./icons";
 
 export function totals(cart:any[],coupon:any,zone:string,settings:any){
   const subtotal=cartSubtotal(cart);
@@ -22,7 +23,7 @@ function CouponBox(){
     if(coupon?.code===c){setToast("Ye coupon pehle se laga hai");return}
     const res=await api("/api/coupons/validate",{method:"POST",body:JSON.stringify({code:c})});
     const found=res?.ok?res.data:coupons.find((x:any)=>x.code===c&&x.active);
-    if(found){setCoupon({code:c,percent:found.percent});setToast(`Coupon lag gaya — ${found.percent}% OFF ✓`)}
+    if(found){setCoupon({code:c,percent:found.percent});setToast(`Coupon lag gaya — ${found.percent}% OFF`)}
     else setToast("Ye coupon valid nahi hai");
   };
   if(coupon) return <div className="summary-row"><span>Coupon {coupon.code} ({coupon.percent}% off)</span>
@@ -53,7 +54,7 @@ export function CartPage(){
   const {cart,setQty,removeLine}=useStore();
   return <main className="wrap section" style={{paddingTop:10}}>
     <p className="breadcrumb"><Link href="/">Home</Link> &gt; Cart</p><h1>Aapka <span className="gold">Cart</span></h1>
-    {cart.length===0?<Empty icon="🛒" text="Cart khaali hai — kuch pasand karke add karein" cta="Shopping Karein" href="/shop"/>
+    {cart.length===0?<><Empty icon="cart" text="Cart khaali hai — kuch pasand karke add karein" cta="Shopping Karein" href="/shop"/><Suggestions/></>
     :<div className="two-col" style={{marginTop:22}}><div className="panel">
       {cart.map((l:any,i:number)=><div className="cart-line" key={i}>
         <Link href={`/product/${l.slug}`}><img src={resolveImage(l.image)} alt={l.name} onError={imgFallback}/></Link>
@@ -63,13 +64,27 @@ export function CartPage(){
             <span className="qty"><button aria-label="Kam" onClick={()=>setQty(i,l.qty-1)}>−</button><b style={{minWidth:30,textAlign:"center"}}>{l.qty}</b>
             <button aria-label="Zyada" onClick={()=>setQty(i,l.qty+1)}>+</button></span>
             <b>{money(l.price*l.qty)}</b>
-            <button className="btn btn-outline btn-sm" onClick={()=>removeLine(i)}>🗑 Hatayein</button>
+            <button className="btn btn-outline btn-sm" onClick={()=>removeLine(i)}><Icon name="trash" size={16}/> Hatayein</button>
           </div></div></div>)}
       <Link href="/shop" style={{color:"var(--gold2)"}}>← Aur shopping karein</Link>
     </div>
     <div><Summary/><Link className="btn btn-block" href="/checkout" style={{marginTop:14}}>Checkout Karein →</Link></div>
     </div>}
   </main>;
+}
+
+export function Suggestions(){
+  const {products}=useStore();
+  const list=[...products].sort((a:any,b:any)=>(b.compareAt-b.price)-(a.compareAt-a.price)).slice(0,4);
+  if(!list.length) return null;
+  return <div style={{marginTop:10}}><h2>Ye pasand <span className="gold">aa sakta hai</span></h2>
+    <div className="grid" style={{marginTop:16}}>{list.map((x:any)=><ProductCard key={x.id} p={x}/>)}</div></div>;
+}
+export function CheckoutSteps({step}:{step:number}){
+  const steps=["Cart","Details","Confirm"];
+  return <ol className="checkout-steps">{steps.map((label,i)=>
+    <li key={label} className={i<step?"done":i===step?"now":""}>
+      <span>{i<step?<Icon name="check" size={15}/>:i+1}</span>{label}</li>)}</ol>;
 }
 
 export function CheckoutPage(){
@@ -103,13 +118,14 @@ export function CheckoutPage(){
     addOrder(finalOrder); clearCart(); setBusy(false);
     router.push(`/order-success/${finalOrder.orderNo}`);
   };
-  if(cart.length===0) return <main className="wrap section"><Empty icon="🛒" text="Cart khaali hai, pehle product add karein" cta="Shop Dekhein" href="/shop"/></main>;
+  if(cart.length===0) return <main className="wrap section"><Empty icon="cart" text="Cart khaali hai, pehle product add karein" cta="Shop Dekhein" href="/shop"/><Suggestions/></main>;
   const F=({k,label,...props}:any)=><div className="field"><label>{label}</label>
     <input value={(form as any)[k]} onChange={e=>set(k,e.target.value)} {...props}/>
     {errors[k]&&<div className="err">{errors[k]}</div>}</div>;
   return <main className="wrap section" style={{paddingTop:10}}>
     <p className="breadcrumb"><Link href="/">Home</Link> &gt; <Link href="/cart">Cart</Link> &gt; Checkout</p>
     <h1>Checkout — <span className="gold">Cash on Delivery</span></h1>
+    <CheckoutSteps step={1}/>
     <form onSubmit={submit} className="two-col" style={{marginTop:22}} noValidate>
       <div className="panel">
         <h3>Delivery ki jaankari</h3>
@@ -127,7 +143,7 @@ export function CheckoutPage(){
           <label key={v} className={`radio-card ${form.zone===v?"active":""}`}>
             <input type="radio" name="zone" checked={form.zone===v} onChange={()=>set("zone",v)}/>{label}</label>)}
         <label style={{marginTop:14}}>Payment</label>
-        {[["cod","💵 Cash on Delivery — paisa product milne par"],["bkash","📱 bKash — pehle payment, TrxID dein"],["nagad","📱 Nagad — pehle payment, TrxID dein"]].map(([v,label])=>
+        {[["cod","Cash on Delivery — paisa product milne par"],["bkash","bKash — pehle payment, TrxID dein"],["nagad","Nagad — pehle payment, TrxID dein"]].map(([v,label])=>
           <label key={v} className={`radio-card ${form.payment===v?"active":""}`}>
             <input type="radio" name="payment" checked={form.payment===v} onChange={()=>set("payment",v)}/>{label}</label>)}
         {form.payment!=="cod"&&<><p className="muted">{form.payment==="bkash"?"bKash":"Nagad"} Send Money: <b>{CONFIG.phone}</b> — payment karke TrxID yahan likhein.</p>
@@ -157,13 +173,13 @@ export function OrderSuccessPage({orderNo}:{orderNo:string}){
   useTitle("Order Ho Gaya");
   const {orders,setToast}=useStore();
   const order=orders.find((o:any)=>o.orderNo===orderNo);
-  if(!order) return <main className="wrap section"><Empty icon="📦" text="Order nahi mila — number check karein" cta="Track Order" href="/track-order"/></main>;
+  if(!order) return <main className="wrap section"><Empty icon="box" text="Order nahi mila — number check karein" cta="Track Order" href="/track-order"/></main>;
   const eta=new Date(Date.now()+(order.customer.zone==="dhaka"?2:5)*86400000).toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
   const details=`StyleSpire Collection Order ${order.orderNo}\n${order.items.map((l:any)=>`- ${l.name} ${l.size?"("+l.size+")":""} x${l.qty} = ${money(l.price*l.qty)}`).join("\n")}\nTotal: ${money(order.total)} (${order.payment.toUpperCase()})\nNaam: ${order.customer.name}\nMobile: ${order.customer.phone}\nAddress: ${order.customer.address}, ${order.customer.area}, ${order.customer.district}`;
-  const copy=async()=>{ try{await navigator.clipboard.writeText(details);setToast("Order details copy ho gayi ✓")}
-    catch{ const ta=document.createElement("textarea");ta.value=details;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();setToast("Order details copy ho gayi ✓")} };
+  const copy=async()=>{ try{await navigator.clipboard.writeText(details);setToast("Order details copy ho gayi")}
+    catch{ const ta=document.createElement("textarea");ta.value=details;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();setToast("Order details copy ho gayi")} };
   return <main className="wrap section" style={{maxWidth:760}}>
-    <div style={{textAlign:"center"}}><div style={{fontSize:"3.4rem"}}>🎉</div>
+    <div style={{textAlign:"center"}}><div className="empty-ic" style={{margin:"0 auto 14px"}}><Icon name="check" size={36}/></div><CheckoutSteps step={2}/>
       <h1>Order ho gaya, <span className="gold">dhonnobad!</span></h1>
       <p>Order Number: <b style={{color:"var(--gold2)"}}>{order.orderNo}</b></p>
       <p className="muted">Hum call karke confirm karenge. Expected delivery: <b>{eta}</b> tak.
@@ -206,7 +222,7 @@ export function TrackOrderPage(){
     {searched&&found&&<div className="panel" style={{marginTop:18}}><h3>{found.orderNo}</h3>
       <p className="muted">Total {money(found.total)} · {found.payment?.toUpperCase()} · {found.customer?.name}</p>
       <OrderTimeline order={found}/></div>}
-    {searched&&!found&&<Empty icon="📦" text="Is number par order nahi mila" cta="WhatsApp Par Puchein" href={`https://wa.me/${CONFIG.whatsapp}`}/>}
+    {searched&&!found&&<Empty icon="box" text="Is number par order nahi mila" cta="WhatsApp Par Puchein" href={`https://wa.me/${CONFIG.whatsapp}`}/>}
   </main>;
 }
 
@@ -216,7 +232,7 @@ export function WishlistPage(){
   const list=products.filter((p:any)=>wishlist.includes(p.id));
   return <main className="wrap section" style={{paddingTop:10}}>
     <p className="breadcrumb"><Link href="/">Home</Link> &gt; Wishlist</p><h1>Meri <span className="gold">Wishlist</span></h1>
-    {list.length===0?<Empty icon="♡" text="Wishlist khaali hai — dil wale button se product save karein" cta="Shop Dekhein" href="/shop"/>
+    {list.length===0?<Empty icon="heart" text="Wishlist khaali hai — dil wale button se product save karein" cta="Shop Dekhein" href="/shop"/>
     :<div className="grid" style={{marginTop:22}}>{list.map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>}
   </main>;
 }
@@ -252,7 +268,7 @@ export function AccountPage(){
       setUser(u);
     }
     document.cookie="ss_user=1; path=/; max-age=2592000";
-    setToast("Welcome! Login ho gaya ✓"); };
+    setToast("Welcome! Login ho gaya"); };
   return <main className="wrap section" style={{maxWidth:520}}>
     <p className="breadcrumb"><Link href="/">Home</Link> &gt; Account</p>
     <h1>{mode==="login"?"Login":"Register"} <span className="gold">Karein</span></h1>
@@ -275,7 +291,7 @@ export function AccountOrdersPage(){
   return <main className="wrap section" style={{maxWidth:820}}>
     <p className="breadcrumb"><Link href="/">Home</Link> &gt; <Link href="/account">Account</Link> &gt; Orders</p>
     <h1>Mere <span className="gold">Orders</span></h1>
-    {mine.length===0?<Empty icon="📦" text="Abhi koi order nahi hai" cta="Shopping Karein" href="/shop"/>
+    {mine.length===0?<Empty icon="box" text="Abhi koi order nahi hai" cta="Shopping Karein" href="/shop"/>
     :mine.map((o:any)=><div key={o.orderNo} className="panel" style={{marginTop:16}}>
       <div style={{display:"flex",justifyContent:"space-between",flexWrap:"wrap",gap:8}}>
         <b>{o.orderNo}</b><span className="muted">{new Date(o.createdAt).toLocaleDateString()}</span>

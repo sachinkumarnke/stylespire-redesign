@@ -101,3 +101,14 @@ resolve kar deta hai. Baad me asal setup me photos Supabase Storage
 phir `src/images.ts` hata sakte hain. Note: OpenGraph image abhi
 `/images/img-02.jpg` path hai (crawler ko asal URL chahiye) — Storage URL
 milte hi `src/app/layout.tsx` me wo daal dein.
+
+## Redesign passes (Spec Kit)
+- `specs/002-redesign-polish/` — pehla premium polish pass.
+- `specs/003-claude-redesign/` — Claude ke all-pages redesign prompt par
+  dusra pass: SVG icons (`src/icons.tsx`, emoji icons bilkul nahi),
+  design tokens, navbar 1180px se neeche hamburger, category tiles 4/5,
+  offers gold hero + coupon ticket, fake identical rating hataya,
+  admin login par demo credentials production UI me nahi dikhte.
+  Deviation: Tailwind ki jagah plain CSS (koi naya dependency nahi).
+  "Powered by Netlify" badge hamare code me nahi hai — dikhe to wo
+  Netlify-injected hai, Netlify site settings se band hoga.

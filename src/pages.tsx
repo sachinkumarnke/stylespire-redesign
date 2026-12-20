@@ -6,6 +6,7 @@ import { CONFIG, money, catName, subName } from "./data";
 import { useStore } from "./store";
 import { ProductCard, Stars, Empty, useTitle, imgFallback } from "./components";
 import { resolveImage } from "./images";
+import { Icon } from "./icons";
 
 const byTag=(products:any[],tag:string)=>products.filter((p:any)=>p.tags?.includes(tag));
 
@@ -22,7 +23,7 @@ export function HomePage(){
   return <main>
     <section className="hero"><div className="wrap hero-grid">
       <div>
-        <Link className="offer-chip" href="/offers">🎉 Aaj ka offer <b>{CONFIG.couponCode}</b> code se extra {CONFIG.couponPercent}% OFF →</Link>
+        <Link className="offer-chip" href="/offers"><Icon name="ticket" size={19}/> Aaj ka offer <b>{CONFIG.couponCode}</b> code se extra {CONFIG.couponPercent}% OFF →</Link>
         <p className="eyebrow">Men's Fashion · COD Available</p>
         <h1>Dikhna hai <span className="gold">royal</span>, kharcha <span className="gold">smart</span>.</h1>
         <p style={{color:"#D8CFB8",maxWidth:520}}>Panjabi, gift combo, shirt, T-shirt, watch aur perfume — sab ek hi dukaan par. Pehle product haath me, phir paisa. Cash on Delivery pure Bangladesh me.</p>
@@ -33,21 +34,21 @@ export function HomePage(){
         <div className="hero-stats">
           <div><b>{products.length}+</b><span>Products</span></div>
           <div><b>{categories.length}</b><span>Categories</span></div>
-          <div><b>{(products.reduce((a:any,x:any)=>a+(x.rating||0),0)/Math.max(1,products.length)).toFixed(1)}★</b><span>Avg rating</span></div>
+          <div><b>COD</b><span>Paisa product milne par</span></div>
           <div><b>7 Din</b><span>Easy return</span></div>
         </div>
         <div className="trust">
-          <div>💵 Cash on Delivery<span>Paisa product milne par</span></div>
-          <div>🚚 2–5 Din Delivery<span>Dhaka {money(CONFIG.deliveryDhaka)} · Bahar {money(CONFIG.deliveryOutside)}</span></div>
-          <div>↩️ 7 Din Easy Return<span>Size exchange bhi hoga</span></div>
-          <div>✔️ Quality Checked<span>Har parcel check karke pack</span></div>
+          <div><Icon name="cash" size={22}/> Cash on Delivery<span>Paisa product milne par</span></div>
+          <div><Icon name="truck" size={22}/> 2–5 Din Delivery<span>Dhaka {money(CONFIG.deliveryDhaka)} · Bahar {money(CONFIG.deliveryOutside)}</span></div>
+          <div><Icon name="return" size={22}/> 7 Din Easy Return<span>Size exchange bhi hoga</span></div>
+          <div><Icon name="shield" size={22}/> Quality Checked<span>Har parcel check karke pack</span></div>
         </div>
       </div>
       <div className="hero-collage">
         <img src={resolveImage("/images/img-01.jpg")} alt="Panjabi" onError={imgFallback}/>
         <img src={resolveImage("/images/img-02.jpg")} alt="Gift Combo" onError={imgFallback}/>
         <img src={resolveImage("/images/img-03.jpg")} alt="Watch" onError={imgFallback}/>
-        <div className="float-card">★ Bestseller<br/><b>{money(deal?.price||1100)}</b> <span className="mrp">{money(deal?.compareAt||1350)}</span> · Save {money((deal?.compareAt||1350)-(deal?.price||1100))}</div>
+        <div className="float-card"><Icon name="spark" size={16}/> Bestseller<br/><b>{money(deal?.price||1100)}</b> <span className="mrp">{money(deal?.compareAt||1350)}</span> · Save {money((deal?.compareAt||1350)-(deal?.price||1100))}</div>
       </div>
     </div></section>
 
@@ -63,7 +64,7 @@ export function HomePage(){
     </div></section>
 
     <section className="section" style={{paddingTop:0}}><div className="wrap">
-      <div className="deal"><p className="eyebrow">★ Aaj ki Deal</p>
+      <div className="deal"><p className="eyebrow">Aaj ki Deal</p>
         <div className="two-col" style={{alignItems:"center"}}>
           <div><h2>{deal?.name}</h2><p style={{color:"#D8CFB8"}}>{deal?.description}</p>
             <p><span className="price" style={{fontSize:"1.8rem"}}>{money(deal?.price||0)}</span><span className="mrp">{money(deal?.compareAt||0)}</span> <span className="save">Save {money((deal?.compareAt||0)-(deal?.price||0))}</span></p>
@@ -73,6 +74,8 @@ export function HomePage(){
           <img src={resolveImage(deal?.image)} alt={deal?.name} style={{borderRadius:20,aspectRatio:"4/3",objectFit:"cover",width:"100%"}} onError={imgFallback}/>
         </div></div>
     </div></section>
+
+    <section className="section" style={{paddingTop:0}}><div className="wrap"><CouponBand/></div></section>
 
     <section className="section band"><div className="wrap">
       <div className="section-head"><div><p className="eyebrow">Best Deals</p><h2>Aaj ke <span className="gold">best deals</span></h2></div>
@@ -93,17 +96,17 @@ export function HomePage(){
     <section className="section band"><div className="wrap">
       <div className="section-head"><div><p className="eyebrow">Kyun StyleSpire</p><h2>Bharosa, bina <span className="gold">risk</span> ke</h2></div></div>
       <div className="why-grid">
-        <div className="why-card"><span className="ic">💵</span><h3>Pehle product, phir paisa</h3><p className="muted">Cash on Delivery pure Bangladesh me — parcel haath me aane par hi payment.</p></div>
-        <div className="why-card"><span className="ic">✔️</span><h3>Quality checked packing</h3><p className="muted">Har order photo jaisa check karke pack hota hai, galat nikle to exchange.</p></div>
-        <div className="why-card"><span className="ic">🚚</span><h3>Tez delivery</h3><p className="muted">Dhaka 1–2 din ({money(CONFIG.deliveryDhaka)}), bahar 2–5 din ({money(CONFIG.deliveryOutside)}). {money(CONFIG.freeDeliveryAbove)}+ par free.</p></div>
-        <div className="why-card"><span className="ic">↩️</span><h3>7 din easy return</h3><p className="muted">Size galat ho jaye to 7 din me exchange, bina jhanjhat WhatsApp par.</p></div>
+        <div className="why-card"><span className="ic"><Icon name="cash" size={30}/></span><h3>Pehle product, phir paisa</h3><p className="muted">Cash on Delivery pure Bangladesh me — parcel haath me aane par hi payment.</p></div>
+        <div className="why-card"><span className="ic"><Icon name="shield" size={30}/></span><h3>Quality checked packing</h3><p className="muted">Har order photo jaisa check karke pack hota hai, galat nikle to exchange.</p></div>
+        <div className="why-card"><span className="ic"><Icon name="truck" size={30}/></span><h3>Tez delivery</h3><p className="muted">Dhaka 1–2 din ({money(CONFIG.deliveryDhaka)}), bahar 2–5 din ({money(CONFIG.deliveryOutside)}). {money(CONFIG.freeDeliveryAbove)}+ par free.</p></div>
+        <div className="why-card"><span className="ic"><Icon name="return" size={30}/></span><h3>7 din easy return</h3><p className="muted">Size galat ho jaye to 7 din me exchange, bina jhanjhat WhatsApp par.</p></div>
       </div>
     </div></section>
 
     <section className="section"><div className="wrap">
       <div className="section-head"><div><p className="eyebrow">Reviews</p><h2>Customers kya <span className="gold">kehte hain</span></h2></div></div>
       <div className="carousel">{approved.map((r:any)=>
-        <div key={r.id} className="review-card"><Stars n={r.rating}/><p>“{r.text}”</p><b>{r.name}</b><span className="verified">✓ Verified Buyer</span><div className="muted">{r.product}</div></div>)}
+        <div key={r.id} className="review-card"><Stars n={r.rating}/><p>“{r.text}”</p><b>{r.name}</b><span className="verified"><Icon name="check" size={13}/> Verified Buyer</span><div className="muted">{r.product}</div></div>)}
       </div>
       <ReviewForm/>
     </div></section>
@@ -124,11 +127,24 @@ export function HomePage(){
   </main>;
 }
 
+export function CouponBand(){
+  const {setToast}=useStore();
+  const copy=async()=>{ try{await navigator.clipboard.writeText(CONFIG.couponCode)}catch{}
+    setToast(`Coupon code ${CONFIG.couponCode} copy ho gaya — checkout par lagayein`); };
+  return <div className="coupon-band">
+    <div><p className="eyebrow">Extra Discount</p>
+      <h2>{CONFIG.couponCode} code se extra <span className="gold">{CONFIG.couponPercent}% OFF</span></h2>
+      <p style={{color:"#D8CFB8",margin:0}}>Cart ya checkout par code lagayein, discount turant total me dikhega.</p></div>
+    <div className="coupon-ticket"><span className="coupon-code">{CONFIG.couponCode}</span>
+      <button className="btn btn-sm" onClick={copy}><Icon name="copy" size={17}/> Code Copy Karein</button></div>
+  </div>;
+}
+
 export function NewsletterBlock(){
   const {addSubscriber,setToast}=useStore();
   const [email,setEmail]=useState("");
   const subscribe=()=>{ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setToast("Sahi email likhein");return}
-    addSubscriber(email); setEmail(""); setToast("Shukriya! Offers aapko email par milenge ✓");
+    addSubscriber(email); setEmail(""); setToast("Shukriya! Offers aapko email par milenge");
     fetch("/api/newsletter",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})}).catch(()=>{}); };
   return <div className="newsletter-block">
     <p className="eyebrow">Offers Sabse Pehle</p>
@@ -148,11 +164,11 @@ export function ReviewForm(){
     if(!name.trim()||!text.trim()){setToast("Naam aur review likhein");return}
     addReview({id:"r"+Date.now(),name,rating,text,product:"StyleSpire Collection",approved:false});
     fetch("/api/reviews",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,rating,text})}).catch(()=>{});
-    setName("");setText("");setToast("Shukriya! Review approval ke baad dikhega ✓");}}>
+    setName("");setText("");setToast("Shukriya! Review approval ke baad dikhega");}}>
     <h3>Apna review likhein</h3>
     <div className="form-grid">
       <div className="field"><label>Naam</label><input value={name} onChange={e=>setName(e.target.value)}/></div>
-      <div className="field"><label>Rating</label><select value={rating} onChange={e=>setRating(+e.target.value)}>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} ★</option>)}</select></div>
+      <div className="field"><label>Rating</label><select value={rating} onChange={e=>setRating(+e.target.value)}>{[5,4,3,2,1].map(n=><option key={n} value={n}>{n} star</option>)}</select></div>
     </div>
     <div className="field"><label>Review</label><textarea rows={3} value={text} onChange={e=>setText(e.target.value)}/></div>
     <button className="btn">Review Bhejein</button>
@@ -168,7 +184,7 @@ export function CategoriesPage(){
     <div className="cat-grid" style={{marginTop:24}}>
       {categories.map((c:any)=><Link key={c.slug} href={`/category/${c.slug}`} className="cat-card">
         <img src={resolveImage(c.image)} alt={c.name} loading="lazy" onError={imgFallback}/>
-        <div><h3 style={{margin:0}}>{c.name}</h3><span>{products.filter((p:any)=>p.category===c.slug).length} products{c.subs.length?` · ${c.subs.map((s:any)=>s.name).join(", ")}`:""} →</span></div></Link>)}
+        <div><h3 style={{margin:0}}>{c.name}</h3>{c.subs.length>0&&<span className="cat-subs">{c.subs.map((s:any)=>s.name).join(" · ")}</span>}<span className="count-pill">{products.filter((p:any)=>p.category===c.slug).length} products →</span></div></Link>)}
     </div></main>;
 }
 
@@ -194,7 +210,7 @@ function applyFilters(list:any[],sp:URLSearchParams){
 export function ListingPage({title,base,crumb,catSlug}:{title:string;base:any[];crumb:any;catSlug?:string}){
   useTitle(title);
   const sp=useSearchParams(); const router=useRouter();
-  const {categories}=useStore();
+  const {categories,products}=useStore();
   const [sheet,setSheet]=useState(false);
   const list=useMemo(()=>applyFilters(base,new URLSearchParams(sp.toString())),[base,sp]);
   const cat=categories.find((c:any)=>c.slug===catSlug);
@@ -225,8 +241,11 @@ export function ListingPage({title,base,crumb,catSlug}:{title:string;base:any[];
   </div>;
   return <main className="wrap section" style={{paddingTop:10}}>
     <p className="breadcrumb">{crumb}</p>
-    <h1>{title}</h1>
-    {cat&&<p className="muted">{cat.name} collection — premium quality, Cash on Delivery, 7 din easy return.</p>}
+    {cat?<div className="cat-hero"><img src={resolveImage(cat.image)} alt="" onError={imgFallback}/>
+      <div className="cat-hero-in"><p className="eyebrow">Category</p><h1>{title}</h1>
+      <p>{cat.name} collection — premium quality, Cash on Delivery, 7 din easy return.</p>
+      <span className="count-pill">{base.length} products</span></div></div>
+    :<h1>{title}</h1>}
     {cat?.subs?.length>0&&<div className="chips">
       <Link className={`chip ${!sp.get("sub")&&typeof window!=="undefined"&&!window.location.pathname.split("/")[3]?"active":""}`} href={`/category/${cat.slug}`}>Sab {cat.name}</Link>
       {cat.subs.map((s:any)=><Link key={s.slug} className="chip" href={`/category/${cat.slug}/${s.slug}`}>{s.name}</Link>)}
@@ -235,7 +254,7 @@ export function ListingPage({title,base,crumb,catSlug}:{title:string;base:any[];
       <aside className="filters">{filterUI}</aside>
       <div>
         <div className="toolbar">
-          <button className="btn btn-outline btn-sm" onClick={()=>setSheet(true)}>⚙ Filters</button>
+          <button className="btn btn-outline btn-sm" onClick={()=>setSheet(true)}><Icon name="settings" size={17}/> Filters</button>
           <span className="muted">{list.length} products</span>
           <select aria-label="Sort" value={sp.get("sort")||"default"} onChange={e=>setParam("sort",e.target.value)}>
             <option value="default">Sort: Default</option><option value="newest">Newest</option>
@@ -245,6 +264,7 @@ export function ListingPage({title,base,crumb,catSlug}:{title:string;base:any[];
         </div>
         {list.length===0?<Empty text="Kuch nahi mila — filter badal kar try karein" cta="Saare Products" href="/shop"/>
         :<div className="grid">{list.map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>}
+        {cat&&base.length<=4&&<FewProductsExtras cat={cat} exclude={base}/>}
       </div>
     </div>
     {sheet&&<><div className="overlay" onClick={()=>setSheet(false)}/><div className="sheet">{filterUI}
@@ -252,22 +272,49 @@ export function ListingPage({title,base,crumb,catSlug}:{title:string;base:any[];
   </main>;
 }
 
+export function FewProductsExtras({cat,exclude}:{cat:any;exclude:any[]}){
+  const {categories,products}=useStore();
+  const ids=new Set(exclude.map((p:any)=>p.id));
+  const also=[...products].filter((p:any)=>!ids.has(p.id))
+    .sort((a:any,b:any)=>(b.compareAt-b.price)-(a.compareAt-a.price)).slice(0,4);
+  const related=categories.filter((c:any)=>c.slug!==cat.slug).slice(0,4);
+  return <div className="few-extras">
+    <div className="wa-cta"><div><h3>{cat.name} me aur design chahiye?</h3>
+      <p className="muted" style={{margin:0}}>WhatsApp par message karein — naye design aur size ki jaankari turant milegi.</p></div>
+      <a className="btn" target="_blank" rel="noreferrer" href={`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Assalamu alaikum! "+cat.name+" ke aur design dikhayein.")}`}><Icon name="whatsapp" size={19}/> WhatsApp Karein</a></div>
+    <h2 style={{marginTop:36}}>Related <span className="gold">Categories</span></h2>
+    <div className="cat-grid" style={{marginTop:16}}>
+      {related.map((c:any)=><Link key={c.slug} href={`/category/${c.slug}`} className="cat-card">
+        <img src={resolveImage(c.image)} alt={c.name} loading="lazy" onError={imgFallback}/>
+        <div><h3 style={{margin:0}}>{c.name}</h3><span className="count-pill">{products.filter((p:any)=>p.category===c.slug).length} products →</span></div></Link>)}
+    </div>
+    <h2 style={{marginTop:36}}>You may also <span className="gold">like</span></h2>
+    <div className="grid" style={{marginTop:16}}>{also.map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>
+  </div>;
+}
+
 export function ShopPage(){ const {products}=useStore();
   return <ListingPage title="Saare Products" base={products} crumb={<><Link href="/">Home</Link> &gt; Shop</>}/>; }
 export function CategoryPage({slug}:{slug:string}){ const {products,categories}=useStore();
   const cat=categories.find((c:any)=>c.slug===slug);
-  if(!cat) return <main className="wrap section"><Empty icon="🧭" text="Ye category nahi mili" cta="Categories Dekhein" href="/categories"/></main>;
+  if(!cat) return <main className="wrap section"><Empty icon="compass" text="Ye category nahi mili" cta="Categories Dekhein" href="/categories"/></main>;
   return <ListingPage title={cat.name} catSlug={slug} base={products.filter((p:any)=>p.category===slug)}
     crumb={<><Link href="/">Home</Link> &gt; <Link href="/categories">Categories</Link> &gt; {cat.name}</>}/>; }
 export function SubCategoryPage({slug,subSlug}:{slug:string;subSlug:string}){ const {products,categories}=useStore();
   const cat=categories.find((c:any)=>c.slug===slug); const sub=cat?.subs.find((s:any)=>s.slug===subSlug);
-  if(!cat||!sub) return <main className="wrap section"><Empty icon="🧭" text="Ye category nahi mili" cta="Categories Dekhein" href="/categories"/></main>;
+  if(!cat||!sub) return <main className="wrap section"><Empty icon="compass" text="Ye category nahi mili" cta="Categories Dekhein" href="/categories"/></main>;
   return <ListingPage title={sub.name} catSlug={slug} base={products.filter((p:any)=>p.category===slug&&p.sub===subSlug)}
     crumb={<><Link href="/">Home</Link> &gt; <Link href="/categories">Categories</Link> &gt; <Link href={`/category/${slug}`}>{cat.name}</Link> &gt; {sub.name}</>}/>; }
 export function CollectionPage({kind}:{kind:string}){ const {products}=useStore();
   const map:any={"new-arrivals":["New Arrivals",byTag(products,"new")],"best-sellers":["Best Sellers",byTag(products,"best-seller")],
     "offers":["Offers %",products.filter((p:any)=>p.compareAt>p.price)],"gift-combo":["Gift Combo",products.filter((p:any)=>p.category==="gift-combo")]};
   const [title,base]=map[kind]||["Shop",products];
+  if(kind==="offers") return <><section className="offers-hero"><div className="wrap">
+      <p className="eyebrow">Offers</p>
+      <h1>Aaj ke <span className="gold">sabse bade offers</span></h1>
+      <p style={{color:"#D8CFB8",maxWidth:560}}>Har product par discount, upar se {CONFIG.couponCode} code se extra {CONFIG.couponPercent}% OFF. Cash on Delivery, paisa product milne par.</p>
+      <CouponBand/></div></section>
+    <ListingPage title={title} base={base} crumb={<><Link href="/">Home</Link> &gt; {title}</>}/></>;
   return <ListingPage title={title} base={base} crumb={<><Link href="/">Home</Link> &gt; {title}</>}/>; }
 
 export function SearchPage(){
@@ -298,10 +345,9 @@ export function ProductPage({slug}:{slug:string}){
   useEffect(()=>{ if(p){ setColour(p.colours?.[0]||"");
     const ld=document.createElement("script"); ld.type="application/ld+json"; ld.id="product-jsonld";
     ld.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Product",name:p.name,image:p.image,description:p.description,
-      aggregateRating:{"@type":"AggregateRating",ratingValue:p.rating,reviewCount:p.reviewsCount},
       offers:{"@type":"Offer",priceCurrency:CONFIG.currencyCode,price:p.price,availability:p.stock>0?"https://schema.org/InStock":"https://schema.org/OutOfStock"}});
     document.head.appendChild(ld); return ()=>{document.getElementById("product-jsonld")?.remove()}; } },[slug]);
-  if(!p) return <main className="wrap section"><Empty icon="🧭" text="Ye product nahi mila" cta="Shop Dekhein" href="/shop"/></main>;
+  if(!p) return <main className="wrap section"><Empty icon="compass" text="Ye product nahi mila" cta="Shop Dekhein" href="/shop"/></main>;
   const off=p.compareAt>p.price?Math.round((1-p.price/p.compareAt)*100):0;
   const needSize=p.sizes?.length>0;
   const validate=()=>{ if(needSize&&!size){setErr("Pehle size chunein");return false} setErr("");return true };
@@ -316,11 +362,11 @@ export function ProductPage({slug}:{slug:string}){
       <div>
         <span className="card-cat">{catName(p.category)}{p.sub?` · ${subName(p.category,p.sub)}`:""}</span>
         <h1 style={{fontSize:"clamp(1.7rem,4vw,2.6rem)"}}>{p.name}</h1>
-        <Stars n={p.rating}/> <span className="muted">({p.reviewsCount} reviews) · SKU {p.sku}</span>
+        {p.realRating&&<><Stars n={p.rating}/> <span className="muted">({p.reviewsCount} reviews) · </span></>}<span className="muted">SKU {p.sku}</span>
         <p style={{margin:"14px 0"}}><span className="price" style={{fontSize:"1.9rem"}}>{money(p.price)}</span>
           {p.compareAt>p.price&&<><span className="mrp">{money(p.compareAt)}</span> <span className="off-badge" style={{position:"static"}}>{off}% OFF</span>
           <span className="save"> Save {money(p.compareAt-p.price)}</span></>}</p>
-        {p.stock>0?(p.stock<=5?<p className="low">Sirf {p.stock} bache — jaldi order karein</p>:<p className="save">Stock me hai ✓</p>):<p className="low">Sold out</p>}
+        {p.stock>0?(p.stock<=5?<p className="low">Sirf {p.stock} bache — jaldi order karein</p>:<p className="save">Stock me hai</p>):<p className="low">Sold out</p>}
         {needSize&&<><label>Size chunein <Link href="/size-guide" style={{color:"var(--gold2)",fontWeight:400}}>(Size guide)</Link></label>
           <div className="size-row">{p.sizes.map((s:string)=><button key={s} className={`size-btn ${size===s?"active":""}`} onClick={()=>{setSize(s);setErr("")}}>{s}</button>)}</div></>}
         {err&&<p className="err">{err}</p>}
@@ -332,12 +378,13 @@ export function ProductPage({slug}:{slug:string}){
         <div style={{display:"grid",gap:10,marginTop:20}}>
           <button className="btn btn-block" disabled={p.stock===0} onClick={()=>{if(validate())addToCart(p,size,colour,qty)}}>Add to Cart — {money(p.price*qty)}</button>
           <button className="btn btn-outline btn-block" disabled={p.stock===0} onClick={()=>{if(validate()){addToCart(p,size,colour,qty);router.push("/checkout")}}}>Buy Now (COD)</button>
-          <button className="btn btn-outline btn-block" onClick={()=>toggleWish(p.id)}>{wishlist.includes(p.id)?"♥ Wishlist me hai":"♡ Wishlist me dalein"}</button>
+          <button className="btn btn-outline btn-block" onClick={()=>toggleWish(p.id)}><Icon name="heart" size={19}/> {wishlist.includes(p.id)?"Wishlist me hai":"Wishlist me dalein"}</button>
         </div>
         <div className="info-box">
-          🚚 Delivery: Dhaka ke andar {money(CONFIG.deliveryDhaka)} (1–2 din) · Dhaka ke bahar {money(CONFIG.deliveryOutside)} (2–5 din)<br/>
-          💵 Cash on Delivery · bKash · Nagad<br/>↩️ 7 din easy return / size exchange<br/>
-          📞 Hotline: <a href={`tel:${CONFIG.phone}`}>{CONFIG.phone}</a>
+          <span className="info-line"><Icon name="truck" size={19}/> Delivery: Dhaka ke andar {money(CONFIG.deliveryDhaka)} (1–2 din) · Dhaka ke bahar {money(CONFIG.deliveryOutside)} (2–5 din)</span>
+          <span className="info-line"><Icon name="cash" size={19}/> Cash on Delivery · bKash · Nagad</span>
+          <span className="info-line"><Icon name="return" size={19}/> 7 din easy return / size exchange</span>
+          <span className="info-line"><Icon name="phone" size={19}/> Hotline: <a href={`tel:${CONFIG.phone}`}>{CONFIG.phone}</a></span>
         </div>
       </div>
     </div>
@@ -369,7 +416,15 @@ export function SimplePage({title,children}:{title:string;children:any}){
 export function AboutPage(){ return <SimplePage title="Hamare Baare Me">
   <p>StyleSpire Collection Dhaka, Mirpur se chalne wali men's fashion dukaan hai. Hum panjabi, gift combo, shirt, T-shirt, tracksuit, jersey, watch aur perfume Cash on Delivery par pure Bangladesh me bhejte hain.</p>
   <p>Hamara waada simple hai: photo jaisa product, quality check karke packing, aur paisa product haath me milne ke baad. {CONFIG.tagline}.</p>
-  <p>📍 {CONFIG.address}<br/>📞 {CONFIG.phone}<br/>✉️ {CONFIG.email}</p>
+  <div className="why-grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(210px,1fr))",margin:"22px 0"}}>
+    <div className="why-card"><span className="ic"><Icon name="cash" size={28}/></span><h3>Cash on Delivery</h3><p className="muted">Paisa product haath me milne ke baad, pure Bangladesh me.</p></div>
+    <div className="why-card"><span className="ic"><Icon name="shield" size={28}/></span><h3>Quality Checked</h3><p className="muted">Har parcel photo se mila kar, check karke pack hota hai.</p></div>
+    <div className="why-card"><span className="ic"><Icon name="return" size={28}/></span><h3>7 Din Return</h3><p className="muted">Size galat ho jaye to 7 din me exchange, bina jhanjhat.</p></div>
+  </div>
+  <p className="foot-contact" style={{color:"inherit"}}>
+    <span><Icon name="pin" size={17}/>{CONFIG.address}</span>
+    <span><Icon name="phone" size={17}/>{CONFIG.phone}</span>
+    <span><Icon name="mail" size={17}/>{CONFIG.email}</span></p>
   <Link className="btn" href="/shop">Shopping Shuru Karein</Link></SimplePage>; }
 export function ContactPage(){
   const {addMessage,setToast}=useStore();
@@ -377,15 +432,23 @@ export function ContactPage(){
   return <SimplePage title="Contact Karein">
     <div className="two-col">
       <div className="panel"><h3>Direct baat karein</h3>
-        <p>📞 Hotline: <a href={`tel:${CONFIG.phone}`}>{CONFIG.phone}</a><br/>
-        💬 WhatsApp: <a href={`https://wa.me/${CONFIG.whatsapp}`} target="_blank" rel="noreferrer">{CONFIG.phone}</a><br/>
-        ✉️ {CONFIG.email}<br/>📍 {CONFIG.address}<br/>🕘 Subah 9 – Raat 10, har din</p>
-        <p><a href={CONFIG.socials.facebook} target="_blank" rel="noreferrer">Facebook</a> · <a href={CONFIG.socials.instagram} target="_blank" rel="noreferrer">Instagram</a> · <a href={CONFIG.socials.youtube} target="_blank" rel="noreferrer">YouTube</a> · <a href={CONFIG.socials.tiktok} target="_blank" rel="noreferrer">TikTok</a> · <a href={CONFIG.socials.telegram} target="_blank" rel="noreferrer">Telegram</a></p></div>
+        <p className="foot-contact" style={{color:"inherit"}}>
+          <span><Icon name="phone" size={17}/>Hotline: <a href={`tel:${CONFIG.phone}`}>{CONFIG.phone}</a></span>
+          <span><Icon name="whatsapp" size={17}/>WhatsApp: <a href={`https://wa.me/${CONFIG.whatsapp}`} target="_blank" rel="noreferrer">{CONFIG.phone}</a></span>
+          <span><Icon name="mail" size={17}/>{CONFIG.email}</span>
+          <span><Icon name="pin" size={17}/>{CONFIG.address}</span>
+          <span><Icon name="clock" size={17}/>Subah 9 – Raat 10, har din</span></p>
+        <p className="social-row light">
+          <a href={CONFIG.socials.facebook} target="_blank" rel="noreferrer" aria-label="Facebook"><Icon name="facebook" size={20}/></a>
+          <a href={CONFIG.socials.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><Icon name="instagram" size={20}/></a>
+          <a href={CONFIG.socials.youtube} target="_blank" rel="noreferrer" aria-label="YouTube"><Icon name="youtube" size={20}/></a>
+          <a href={CONFIG.socials.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok"><Icon name="tiktok" size={20}/></a>
+          <a href={CONFIG.socials.telegram} target="_blank" rel="noreferrer" aria-label="Telegram"><Icon name="telegram" size={20}/></a></p></div>
       <form className="panel" onSubmit={e=>{e.preventDefault();
         if(!form.name.trim()||!/^01\d{9}$/.test(form.phone)||!form.message.trim()){setToast("Naam, sahi mobile (01XXXXXXXXX) aur message likhein");return}
         addMessage({...form,at:new Date().toISOString()});
         fetch("/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(form)}).catch(()=>{});
-        setForm({name:"",phone:"",message:""});setToast("Message mil gaya! Hum jald reply karenge ✓");}}>
+        setForm({name:"",phone:"",message:""});setToast("Message mil gaya! Hum jald reply karenge");}}>
         <h3>Message bhejein</h3>
         <div className="field"><label>Naam</label><input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} autoComplete="name"/></div>
         <div className="field"><label>Mobile</label><input type="tel" inputMode="numeric" placeholder="01XXXXXXXXX" value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})} autoComplete="tel"/></div>
@@ -415,4 +478,4 @@ export function PolicyPage({kind}:{kind:string}){
   return <SimplePage title={title}><p style={{maxWidth:760}}>{body}</p>
     <p>Sawal ho to <Link href="/contact" style={{color:"var(--gold2)"}}>contact karein</Link> ya WhatsApp {CONFIG.phone}.</p></SimplePage>; }
 export function NotFoundPage(){ useTitle("Page Nahi Mila");
-  return <main className="wrap section"><Empty icon="🧭" text="404 — Ye page nahi mila. Shayad link purana hai." cta="Home Par Jayein" href="/"/></main>; }
+  return <main className="wrap section"><Empty icon="compass" text="404 — Ye page nahi mila. Shayad link purana hai." cta="Home Par Jayein" href="/"/></main>; }

@@ -30,12 +30,12 @@ export const useStore = create<State>()(persist((set,get)=>({
     const i=cart.findIndex((l:CartLine)=>l.productId===p.id&&l.size===size&&l.colour===colour);
     if(i>=0) cart[i]={...cart[i],qty:Math.min(10,cart[i].qty+qty)};
     else cart.push({productId:p.id,slug:p.slug,name:p.name,image:p.image,price:p.price,size,colour:colour||p.colours?.[0]||"",qty});
-    set({cart}); get().setToast("Cart me add ho gaya ✓");
+    set({cart}); get().setToast("Cart me add ho gaya");
   },
   setQty:(idx:number,qty:number)=>{ const cart=[...get().cart]; if(qty<1) cart.splice(idx,1); else cart[idx]={...cart[idx],qty:Math.min(10,qty)}; set({cart}) },
   removeLine:(idx:number)=>{ const cart=[...get().cart]; cart.splice(idx,1); set({cart}) },
   clearCart:()=>set({cart:[],coupon:null}),
-  toggleWish:(id:string)=>{ const w=get().wishlist.includes(id)?get().wishlist.filter((x:string)=>x!==id):[...get().wishlist,id]; set({wishlist:w}); get().setToast(get().wishlist.includes(id)?"Wishlist me add hua ♥":"Wishlist se hataya") },
+  toggleWish:(id:string)=>{ const w=get().wishlist.includes(id)?get().wishlist.filter((x:string)=>x!==id):[...get().wishlist,id]; set({wishlist:w}); get().setToast(get().wishlist.includes(id)?"Wishlist me add ho gaya":"Wishlist se hataya") },
   setTheme:(theme:string)=>set({theme}),
   setLang:(lang:string)=>set({lang}),
   setCoupon:(coupon:any)=>set({coupon}),

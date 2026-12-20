@@ -6,17 +6,18 @@ import { CONFIG, money, catName } from "./data";
 import { useStore } from "./store";
 import { Empty, useTitle, imgFallback } from "./components";
 import { resolveImage } from "./images";
+import { Icon } from "./icons";
 
-const NAV=[["/admin","📊 Dashboard"],["/admin/products","👕 Products"],["/admin/categories","▦ Categories"],
-["/admin/orders","📦 Orders"],["/admin/stock","🏷 Stock"],["/admin/coupons","🎟 Coupons"],
-["/admin/customers","👥 Customers"],["/admin/reviews","★ Reviews"],["/admin/settings","⚙ Settings"]];
+const NAV=[["/admin","chart","Dashboard"],["/admin/products","shirt","Products"],["/admin/categories","grid","Categories"],
+["/admin/orders","box","Orders"],["/admin/stock","tag","Stock"],["/admin/coupons","ticket","Coupons"],
+["/admin/customers","users","Customers"],["/admin/reviews","star","Reviews"],["/admin/settings","settings","Settings"]];
 export function AdminShell({children}:{children:any}){
   const pathname=usePathname(); const router=useRouter();
   const {setAdminAuthed}=useStore();
   return <div className="admin">
     <aside className="admin-side">
       <span className="logo" style={{marginBottom:18}}><span className="logo-mark">S</span><span>StyleSpire<small>ADMIN</small></span></span>
-      {NAV.map(([href,label])=><Link key={href} href={href} className={pathname===href||(href!=="/admin"&&pathname.startsWith(href))?"active":""}>{label}</Link>)}
+      {NAV.map(([href,icon,label])=><Link key={href} href={href} className={pathname===href||(href!=="/admin"&&pathname.startsWith(href))?"active":""}><Icon name={icon} size={19}/> {label}</Link>)}
       <Link href="/">← Store Dekhein</Link>
       <button className="btn btn-outline btn-sm" style={{marginTop:16}} onClick={()=>{
         setAdminAuthed(false); document.cookie="ss_demo_admin=; path=/; max-age=0"; router.push("/admin/login");}}>Logout</button>
@@ -35,14 +36,18 @@ export function AdminLoginPage(){
       const next=new URLSearchParams(window.location.search).get("next")||"/admin";
       router.push(next);
     } else setToast("Email ya password galat hai"); };
-  return <main className="wrap section" style={{maxWidth:480}}>
-    <h1>Admin <span className="gold">Login</span></h1>
-    <form className="panel" style={{marginTop:20}} onSubmit={submit}>
-      <div className="field"><label>Email</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username"/></div>
-      <div className="field"><label>Password</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password"/></div>
-      <button className="btn btn-block">Login</button>
-      <p className="muted" style={{fontSize:".9rem"}}>Demo login: admin@stylespire.local / admin123 — Supabase jodne ke baad asal admin login use karein aur ye demo band kar dein (README dekhein).</p>
-    </form></main>;
+  return <main className="admin-login"><div className="admin-login-card">
+    <span className="logo" style={{justifyContent:"center"}}><span className="logo-mark">S</span><span>StyleSpire<small>COLLECTION · ADMIN</small></span></span>
+    <h1 style={{textAlign:"center",marginTop:18}}>Admin <span className="gold">Login</span></h1>
+    <p className="muted" style={{textAlign:"center"}}>Store manage karne ke liye login karein.</p>
+    <form onSubmit={submit} style={{marginTop:18}}>
+      <div className="field"><label>Email</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username" placeholder="admin email"/></div>
+      <div className="field"><label>Password</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" placeholder="password"/></div>
+      <button className="btn btn-block" style={{minHeight:54}}>Login Karein</button>
+      {process.env.NODE_ENV!=="production"&&<p className="muted" style={{fontSize:".88rem",textAlign:"center"}}>Dev demo login README me diya hai.</p>}
+    </form>
+    <p style={{textAlign:"center"}}><Link href="/" style={{color:"var(--gold2)"}}>← Store par wapas</Link></p>
+  </div></main>;
 }
 export function AdminDashboard(){
   useTitle("Admin Dashboard");
@@ -74,8 +79,8 @@ export function AdminDashboard(){
           <Link href={`/admin/orders/${o.orderNo}`}>{o.orderNo}</Link><span>{o.customer.name}</span><b>{money(o.total)}</b><span>{o.status}</span></div>)}
         <Link className="btn btn-outline btn-sm" href="/admin/orders">Saare Orders</Link></div>
       <div className="panel"><h3>Jaankari</h3>
-        <p>★ Pending reviews: {reviews.filter((r:any)=>!r.approved).length}<br/>
-        ✉️ Contact messages: {messages.length}<br/>📰 Newsletter subscribers: {subscribers.length}</p>
+        <p>Pending reviews: {reviews.filter((r:any)=>!r.approved).length}<br/>
+        Contact messages: {messages.length}<br/>Newsletter subscribers: {subscribers.length}</p>
         <a className="btn btn-outline btn-sm" href="/api/admin/export">Orders CSV Export</a></div>
     </div></AdminShell>;
 }
@@ -114,7 +119,7 @@ export function AdminProductFormPage({id}:{id?:string}){
       sku:form.sku||"SS-"+Math.floor(1000+Math.random()*9000),sold:form.sold||0,createdAt:form.createdAt||new Date().toISOString().slice(0,10)};
     if(existing) setProducts(products.map((p:any)=>p.id===id?product:p));
     else setProducts([{...product,id:"p"+Date.now()},...products]);
-    setToast("Product save ho gaya ✓ Storefront par dikhega"); router.push("/admin/products"); };
+    setToast("Product save ho gaya Storefront par dikhega"); router.push("/admin/products"); };
   const cat=categories.find((c:any)=>c.slug===form.category);
   return <AdminShell><h1>{id?"Product Edit":"Naya Product"}</h1>
     <form className="panel" style={{marginTop:18}} onSubmit={save}>
@@ -145,7 +150,7 @@ export function AdminCategoriesPage(){
   const add=()=>{ if(!name.trim())return;
     const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,"-");
     if(categories.find((c:any)=>c.slug===slug)){setToast("Ye category pehle se hai");return}
-    setCategories([...categories,{slug,name:name.trim(),image:"/images/img-01.jpg",subs:[]}]);setName("");setToast("Category add ho gayi ✓"); };
+    setCategories([...categories,{slug,name:name.trim(),image:"/images/img-01.jpg",subs:[]}]);setName("");setToast("Category add ho gayi"); };
   return <AdminShell><h1>Categories</h1>
     <div style={{display:"flex",gap:8,margin:"16px 0"}}><input placeholder="Nayi category ka naam" value={name} onChange={e=>setName(e.target.value)}/>
     <button className="btn" onClick={add}>Add</button></div>
@@ -164,7 +169,7 @@ export function AdminOrdersPage(){
   return <AdminShell><h1>Orders ({orders.length})</h1>
     <div className="chips">{["all","pending","confirmed","packed","shipped","delivered","cancelled"].map(s=>
       <button key={s} className={`chip ${filter===s?"active":""}`} onClick={()=>setFilter(s)}>{s}</button>)}</div>
-    {list.length===0?<Empty icon="📦" text="Is status me koi order nahi" cta="Store Dekhein" href="/"/>
+    {list.length===0?<Empty icon="box" text="Is status me koi order nahi" cta="Store Dekhein" href="/"/>
     :<div className="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Mobile</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
     <tbody>{list.map((o:any)=><tr key={o.orderNo}>
       <td><Link href={`/admin/orders/${o.orderNo}`} style={{color:"var(--gold2)",fontWeight:700}}>{o.orderNo}</Link>
@@ -180,7 +185,7 @@ export function AdminOrderDetailPage({id}:{id:string}){
   if(!order) return <AdminShell><Empty text="Order nahi mila" cta="Orders" href="/admin/orders"/></AdminShell>;
   const setStatus=(status:string)=>{
     updateOrder(id,{status,events:[...(order.events||[]),{status,label:status,at:new Date().toISOString()}]});
-    setToast(`Order status: ${status} ✓`); };
+    setToast(`Order status: ${status}`); };
   return <AdminShell><h1>{order.orderNo}</h1>
     <div className="two-col" style={{marginTop:18}}>
       <div className="panel"><h3>Items</h3>
@@ -190,7 +195,7 @@ export function AdminOrderDetailPage({id}:{id:string}){
         {order.discount>0&&<div className="summary-row"><span>Discount</span><b>−{money(order.discount)}</b></div>}
         <div className="summary-row"><span>Delivery</span><b>{money(order.delivery)}</b></div>
         <div className="summary-row" style={{fontSize:"1.15rem"}}><span>Total</span><b>{money(order.total)}</b></div>
-        <button className="btn btn-outline no-print" onClick={()=>window.print()}>🖨 Invoice Print</button></div>
+        <button className="btn btn-outline no-print" onClick={()=>window.print()}>Invoice Print</button></div>
       <div>
         <div className="panel"><h3>Customer</h3>
           <p>{order.customer.name}<br/>{order.customer.phone}<br/>{order.customer.address}, {order.customer.area}, {order.customer.district}<br/>
@@ -214,7 +219,7 @@ export function AdminStockPage(){
     <div className="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Price</th><th>Stock</th></tr></thead>
     <tbody>{products.map((p:any)=><tr key={p.id}><td><b>{p.name}</b></td><td>{p.sku}</td><td>{money(p.price)}</td>
       <td><input type="number" defaultValue={p.stock} className={p.stock<=5?"low":""} style={{width:110}}
-        onBlur={e=>{setProducts(products.map((x:any)=>x.id===p.id?{...x,stock:+e.target.value||0}:x));setToast("Stock update ho gaya ✓")}}/></td></tr>)}</tbody></table></div>
+        onBlur={e=>{setProducts(products.map((x:any)=>x.id===p.id?{...x,stock:+e.target.value||0}:x));setToast("Stock update ho gaya")}}/></td></tr>)}</tbody></table></div>
   </AdminShell>;
 }
 export function AdminCouponsPage(){
@@ -226,7 +231,7 @@ export function AdminCouponsPage(){
       <input placeholder="CODE" value={code} onChange={e=>setCode(e.target.value.toUpperCase())} style={{flex:1,minWidth:160}}/>
       <input type="number" value={percent} onChange={e=>setPercent(+e.target.value)} style={{width:110}} aria-label="Percent"/>
       <button className="btn" onClick={()=>{if(!code.trim()||percent<1||percent>90){setToast("Sahi code aur percent dein");return}
-        setCoupons([...coupons.filter((c:any)=>c.code!==code),{code,percent,active:true}]);setCode("");setToast("Coupon save ho gaya ✓")}}>Add</button></div>
+        setCoupons([...coupons.filter((c:any)=>c.code!==code),{code,percent,active:true}]);setCode("");setToast("Coupon save ho gaya")}}>Add</button></div>
     <div className="table-wrap"><table><thead><tr><th>Code</th><th>Discount</th><th>Active</th><th>Action</th></tr></thead>
     <tbody>{coupons.map((c:any)=><tr key={c.code}><td><b>{c.code}</b></td><td>{c.percent}%</td><td>{c.active?"Haan":"Nahi"}</td>
       <td><button className="btn btn-outline btn-sm" onClick={()=>setCoupons(coupons.map((x:any)=>x.code===c.code?{...x,active:!x.active}:x))}>{c.active?"Band Karein":"Chalu Karein"}</button>{" "}
@@ -241,7 +246,7 @@ export function AdminCustomersPage(){
       c.orders++;c.spent+=o.total;map.set(o.customer.phone,c)});
     return [...map.values()]},[orders]);
   return <AdminShell><h1>Customers</h1>
-    {customers.length===0&&users.length===0?<Empty icon="👥" text="Abhi customer nahi hai — order aate hi yahan dikhenge"/>
+    {customers.length===0&&users.length===0?<Empty icon="users" text="Abhi customer nahi hai — order aate hi yahan dikhenge"/>
     :<div className="table-wrap"><table><thead><tr><th>Naam</th><th>Mobile</th><th>Address</th><th>Orders</th><th>Total Kharcha</th></tr></thead>
     <tbody>{customers.map((c:any)=><tr key={c.phone}><td><b>{c.name}</b></td><td>{c.phone}</td>
       <td>{c.address}, {c.district}</td><td>{c.orders}</td><td>{money(c.spent)}</td></tr>)}
@@ -261,10 +266,10 @@ export function AdminReviewsPage(){
   const {reviews,setReviews,setToast}=useStore();
   return <AdminShell><h1>Reviews</h1>
     {reviews.map((r:any)=><div key={r.id} className="panel" style={{marginTop:14}}>
-      <b>{r.name}</b> · {"★".repeat(r.rating)} · <span className={r.approved?"save":"low"}>{r.approved?"Approved":"Pending"}</span>
+      <b>{r.name}</b> · {r.rating}/5 rating · <span className={r.approved?"save":"low"}>{r.approved?"Approved":"Pending"}</span>
       <p>“{r.text}”</p><p className="muted">{r.product}</p>
       <div style={{display:"flex",gap:8}}>
-        {!r.approved&&<button className="btn btn-sm" onClick={()=>{setReviews(reviews.map((x:any)=>x.id===r.id?{...x,approved:true}:x));setToast("Review approve ho gaya ✓")}}>Approve</button>}
+        {!r.approved&&<button className="btn btn-sm" onClick={()=>{setReviews(reviews.map((x:any)=>x.id===r.id?{...x,approved:true}:x));setToast("Review approve ho gaya")}}>Approve</button>}
         <button className="btn btn-outline btn-sm" onClick={()=>setReviews(reviews.filter((x:any)=>x.id!==r.id))}>Delete</button>
       </div></div>)}
   </AdminShell>;
@@ -276,7 +281,7 @@ export function AdminSettingsPage(){
   return <AdminShell><h1>Settings</h1>
     <form className="panel" style={{marginTop:18,maxWidth:640}} onSubmit={e=>{e.preventDefault();
       setSettings({...form,deliveryDhaka:+form.deliveryDhaka,deliveryOutside:+form.deliveryOutside});
-      setToast("Settings save ho gayi ✓ Storefront par dikhegi");}}>
+      setToast("Settings save ho gayi Storefront par dikhegi");}}>
       <div className="field"><label>Announcement Bar Text</label>
         <input value={form.announcement} onChange={e=>setForm({...form,announcement:e.target.value})}/></div>
       <div className="form-grid">
