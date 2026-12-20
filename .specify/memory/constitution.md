@@ -28,7 +28,9 @@ destination (live URL, database, or build output).
 
 Brand name is StyleSpire Collection everywhere. Hinglish copy, tagline
 "Dikhna hai royal, kharcha smart". Currency configurable, default ৳ BDT.
-Coupon SPIRE10 = 10% off. Premium ink/cream/gold design, Playfair headings.
+Coupon SPIRE10 = 10% off. Emerald Noir design (spec 004): emerald primary
+(#14B88A) on deep green-black (#060D0B), champagne accent (#E8D5A8), coral
+sale (#FF7A59), Playfair headings.
 
 ## Development Workflow
 

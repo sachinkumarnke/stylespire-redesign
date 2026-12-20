@@ -5,15 +5,25 @@ Zustand (cart/wishlist/theme/language localStorage me persist), plain CSS design
 (Tailwind ki jagah — reliability ke liye jaan-boojh kar; design tokens `src/app/globals.css` me hain),
 Supabase (Postgres + Auth) backend, Netlify par free hosting.
 
-## Demo Mode (abhi, bina Supabase ke)
-Supabase keys na hon to website **demo mode** me poori chalti hai:
+## Emerald Noir v2 (branch `redesign/v2`)
+- v2 redesign branch **`redesign/v2`** par hai — Netlify branch deploy / preview
+  se dekhein, `main` par merge owner ke kehne par hi hoga.
+- Design: Emerald Noir (emerald + noir), admin panel bhi isi theme me —
+  collapsible sidebar, data-source chip, SVG sales chart, status badges.
+- **Data-source chip sach bolta hai:** server env vars se computed hai
+  (`/api/settings/public` → `dataSource`). Supabase env set ho to chip
+  "Supabase connected" (emerald), na ho to "Local demo data: changes stay in
+  this browser" (warning). Hard-coded label kahin nahi hai.
+
+## Demo Mode (sirf local dev, bina Supabase ke)
+Supabase keys na hon to website **demo mode** me chalti hai:
 - Products/categories seed data se aate hain (`src/data.ts`, `src/seed.json`)
 - Cart, wishlist, orders, account, admin edits browser ke localStorage me save hote hain
-- API (`/api/*`) seed data deta hai aur order/contact/newsletter/review accept karke
-  order number banata hai, response me `{demo:true}` flag aata hai
-- **Demo admin login:** `/admin/login` → `admin@stylespire.local` / `admin123`
-  (Supabase jodne ke baad asal admin use karein, demo login band karne ke liye
-  `src/admin.tsx` me demo check hatayein)
+- API (`/api/*`) seed data deta hai, response me `{demo:true, dataSource:"demo"}` aata hai
+- **Demo admin login SIRF local dev me:** `npm run dev` par `/admin/login` →
+  `admin@stylespire.local` / `admin123`. **Production me demo login band hai**
+  (code me `NODE_ENV!=="production"` guard hai) — production admin sirf
+  Supabase Auth + `admins` table se khulta hai (neeche exact steps).
 
 ## Local Chalana
 ```bash
@@ -22,21 +32,50 @@ npm run dev        # http://localhost:3000
 npm run build      # production build check
 ```
 
-## Supabase Setup (Free) — Project Ban Chuka Hai ✅
-- **Project ref:** `veghmkznifahmdnvzvod`
-- **Project URL:** https://veghmkznifahmdnvzvod.supabase.co
-- **Region:** ap-southeast-1 (Singapore)
+## Free Setup — 10 Minutes (Supabase + Netlify)
+- **Project ref:** `veghmkznifahmdnvzvod` · **URL:** https://veghmkznifahmdnvzvod.supabase.co
+  · **Region:** ap-southeast-1 (Singapore). Project pehle se bana hai; naye
+  project ke liye supabase.com par free project banayein (card nahi lagta).
 - Keys code/chat me kabhi nahi — sirf Netlify Environment Variables me dalti hain.
-1. https://supabase.com/dashboard/project/veghmkznifahmdnvzvod kholein (project pehle se bana hai).
-2. Supabase dashboard → **SQL Editor** → `supabase/schema.sql` poora paste karke Run.
-3. Phir `supabase/seed.sql` paste karke Run (categories, 31 products, coupon, reviews).
-4. **Storage** me `product-images` naam ka public bucket banayein (photos ke liye, optional).
-5. **Authentication → Users** me apna admin user banayein (email + strong password),
-   aur `admins` table me wahi email insert karein:
-   `insert into admins(email) values ('aapka@email.com');`
-6. **Project Settings → API** se ye teen cheezein copy karein:
-   Project URL, `anon` key, `service_role` key (service_role kabhi kisi ko na dein,
-   code me kabhi na likhein — sirf Netlify env vars me dalti hai).
+  Service-role key sirf server (Route Handlers) par padhi jati hai, client
+  bundle me kabhi nahi jati.
+1. Supabase dashboard → **SQL Editor** → `supabase/schema.sql` poora paste karke Run.
+   (Dobara run karna safe hai — `create or replace` / `if not exists` hai.
+   **v2 update:** `create_order` function ab stock bhi decrement karta hai,
+   isliye live project par schema.sql ka function wala hissa ek baar dobara
+   Run karna zaroori hai, warna order par stock kam nahi hoga.)
+2. Phir `supabase/seed.sql` paste karke Run (categories, 31 products, coupon, reviews).
+3. **Storage** me `product-images` naam ka **public** bucket banayein (product
+   photos ke liye; photo upload karke uska public URL admin product form me
+   paste karein — optional, bina iske bhi site chalti hai).
+4. **Asli admin banayein (owner khud, password chat me kabhi nahi):**
+   - Supabase dashboard → **Authentication → Users → Add user** → apna email +
+     strong password khud dalen (Auto Confirm on rakhein).
+   - Phir **SQL Editor** me ye exact SQL chalayein (email apna wala):
+     ```sql
+     insert into admins (email) values ('owner@example.com') on conflict (email) do nothing;
+     ```
+   - `admins` table schema: `id uuid, email text unique, created_at`.
+   - Iske bina admin login "email admins table me nahi hai" error dega — ye
+     jaan-boojh kar hai, taaki koi bhi signup karke admin na ban jaye.
+5. **Project Settings → API** se copy karein: Project URL, `anon` key,
+   `service_role` key (service_role kabhi kisi ko na dein, code me na likhein).
+6. Netlify → Site settings → **Environment variables** me neeche wale env vars
+   dalen, phir **Deploys → Trigger deploy** (redeploy zaroori hai, env vars
+   build/runtime par tabhi milte hain). Local ke liye wahi vars `.env.local` me.
+7. Site kholkar `/admin/login` par step 4 wala email/password dalen — dashboard
+   par emerald chip **"Supabase connected"** dikhna chahiye. Chip par "Local
+   demo data" dikhe to env vars set/redeploy nahi hue.
+8. Keepalive: `netlify/functions/keepalive.ts` har 3 din Supabase ko ping karta
+   hai taaki free project pause na ho (env na ho to no-op).
+
+### Admin login flow (production)
+`/admin/login` → `POST /api/admin/login` (server) → Supabase Auth REST
+`auth/v1/token?grant_type=password` (anon key) se password verify → email
+`admins` table me check → access token **httpOnly cookie** `ss_admin_token`
+me set. Har `/api/admin/*` route token ko `auth/v1/user` + `admins` table se
+dobara verify karta hai. Token ~1 ghante me expire hota hai, phir dobara
+login karein. Demo login production me code-level par band hai.
 
 ## Env Vars (Netlify + local `.env.local`)
 ```
@@ -47,6 +86,9 @@ NEXT_PUBLIC_SITE_URL=https://stylespire-redesign.netlify.app
 RESEND_API_KEY=                  # optional, email bhejne ke liye
 ```
 Env vars set hote hi API asal Supabase data use karne lagta hai, demo mode band.
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` admin login ke liye bhi zaroori hai (server
+route use Supabase Auth REST me use karta hai). Teeno Supabase vars na hon to
+chip "Local demo data" dikhayegi aur production admin login band rahega.
 
 ## GitHub + Netlify Deploy (Free)
 1. Code GitHub repo me push karein (`node_modules`, `.next` push nahi hote — `.gitignore` ready hai).
@@ -62,10 +104,16 @@ Env vars set hote hi API asal Supabase data use karne lagta hai, demo mode band.
 ## Roz ke Kaam Kaise Badlein
 - **Currency / phone / WhatsApp / coupon / delivery fees:** `src/data.ts` ke `CONFIG` me.
   Default currency ৳ (BDT). ₹ karna ho to `currencySymbol:"₹"`, `currencyCode:"INR"`.
-- **Products:** Admin panel `/admin/products` se, ya seed `src/data.ts` + `supabase/seed.sql`.
-- **Coupon:** Admin `/admin/coupons` ya `src/data.ts` COUPONS + Supabase `coupons` table.
-- **Announcement / delivery charge:** Admin `/admin/settings`.
-- **Photos:** `public/images/` me rakhein, product me path `/images/naam.jpg` dein.
+- **Products:** Admin panel `/admin/products` se (Supabase mode me seedha DB me
+  save hota hai aur storefront revalidate ho jata hai — incognito me bhi naya
+  price/stock dikhta hai). Variant stock size × colour matrix se.
+- **Coupon:** Admin `/admin/coupons` (DB `coupons` table).
+- **Announcement / delivery charge:** Admin `/admin/settings` (DB `settings` table).
+- **Orders:** Admin `/admin/orders` — status badalne par `order_events`
+  timeline bhi likhti hai, customer ko track page par dikhta hai. Order aane
+  par stock apne aap kam hota hai (`create_order` transaction).
+- **Photos:** Supabase Storage `product-images` bucket me upload karke public
+  URL product form me paste karein, ya path `/images/naam.jpg` dein.
 
 ## Routes
 Store: `/` `/shop` `/categories` `/category/[slug]` `/category/[slug]/[subSlug]`
@@ -76,8 +124,12 @@ Admin: `/admin/login` `/admin` `/admin/products` `/admin/categories` `/admin/ord
 `/admin/stock` `/admin/coupons` `/admin/customers` `/admin/reviews` `/admin/settings`
 API: `/api/products` `/api/products/[slug]` `/api/categories` `/api/search/suggest`
 `/api/coupons/validate` `/api/orders` `/api/orders/track` `/api/reviews` `/api/contact`
-`/api/newsletter` `/api/settings/public` `/api/wishlist` `/api/admin/*` (stats, export CSV…)
-Sab API response `{ok, data, error}` format me, demo mode me `{demo:true}` extra.
+`/api/newsletter` `/api/settings/public` `/api/wishlist`
+`/api/admin/*` (login, stats, products, categories, orders, stock, coupons,
+customers, reviews, settings, export CSV — sab admin-auth verified)
+Sab API response `{ok, data, error, dataSource}` format me, demo mode me
+`{demo:true}` extra. Supabase mode me DB fail ho to honest error aata hai,
+seed/demo data chup-chaap nahi dikhaya jata.
 
 ## Troubleshooting
 - **Build fail / module not found:** `npm install` dobara, Node 20 use karein.
@@ -85,8 +137,13 @@ Sab API response `{ok, data, error}` format me, demo mode me `{demo:true}` extra
   publish `.next` hona chahiye, purana `index.html` repo root me na ho.
 - **Supabase data nahi aa raha:** env vars ke naam exact check karein, redeploy karein,
   schema+seed run hua ya nahi dekhein. Keys na hon to site demo mode me chalti rahegi.
-- **Admin login nahi khul raha:** demo login upar diya hai; middleware demo cookie
-  (`ss_demo_admin`) allow karta hai, Supabase session bhi.
+- **Admin login nahi khul raha:** production me demo login band hai. Check
+  karein: (1) Authentication → Users me user bana hai, (2) `admins` table me
+  wahi email hai (exact SQL upar step 4 me), (3) Netlify env vars teeno set +
+  redeploy hua hai. Login error message khud batata hai kaunsi cheez missing hai.
+- **Order par stock kam nahi ho raha:** `supabase/schema.sql` ka
+  `create_order` function live project par dobara Run karein (v2 me stock
+  decrement juda hai).
 
 ## Product images (embedded data URIs)
 GitHub push tool sirf text files leta hai, isliye 14 product photos

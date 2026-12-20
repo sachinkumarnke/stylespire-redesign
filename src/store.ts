@@ -52,7 +52,19 @@ export const useStore = create<State>()(persist((set,get)=>({
   addSubscriber:(e:string)=>set({subscribers:[...new Set([...get().subscribers,e])]}),
   setSettings:(settings:any)=>set({settings:{...get().settings,...settings}}),
   setAdminAuthed:(v:boolean)=>set({adminAuthed:v}),
-}),{ name:"stylespire-store-v1", partialize:(s:any)=>({cart:s.cart,wishlist:s.wishlist,orders:s.orders,user:s.user,users:s.users,theme:s.theme,lang:s.lang,coupon:s.coupon,products:s.products,categories:s.categories,coupons:s.coupons,reviews:s.reviews,messages:s.messages,subscribers:s.subscribers,settings:s.settings}) }));
+  catalogSource:"seed",
+  hydrateCatalog:async()=>{
+    try{
+      const [pr,cr]=await Promise.all([fetch("/api/products",{cache:"no-store"}),fetch("/api/categories",{cache:"no-store"})]);
+      const pj=await pr.json().catch(()=>null); const cj=await cr.json().catch(()=>null);
+      const patch:any={};
+      if(pj?.ok&&Array.isArray(pj.data?.products)&&pj.data.products.length) patch.products=pj.data.products;
+      const cats=cj?.data?.categories||cj?.data;
+      if(cj?.ok&&Array.isArray(cats)&&cats.length) patch.categories=cats;
+      if(Object.keys(patch).length){ patch.catalogSource=pj?.dataSource||cj?.dataSource||"api"; set(patch); }
+    }catch{}
+  },
+}),{ name:"stylespire-store-v2", partialize:(s:any)=>({cart:s.cart,wishlist:s.wishlist,orders:s.orders,user:s.user,users:s.users,theme:s.theme,lang:s.lang,coupon:s.coupon,messages:s.messages,subscribers:s.subscribers,settings:s.settings}) }));
 
 export const cartCount = (cart:CartLine[]) => cart.reduce((a,l)=>a+l.qty,0);
 export const cartSubtotal = (cart:CartLine[]) => cart.reduce((a,l)=>a+l.price*l.qty,0);

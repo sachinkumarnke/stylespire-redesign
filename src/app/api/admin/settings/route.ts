@@ -1,28 +1,31 @@
-import { SEED, COUPONS, ok, supabaseConfigured, supa } from "@/server";
-// Admin API: Supabase mode me service-role se data; demo mode me seed data.
-// Asal protection: middleware demo cookie / Supabase session check karta hai,
-// aur Supabase RLS admin policies schema.sql me hain.
-export async function GET() {
-  if (supabaseConfigured()) {
-    const table = ("settings" as string) === "stock" ? "products" : ("settings" as string) === "customers" ? "customers" : "settings";
-    try { return ok(await supa(table + "?select=*")); } catch { /* demo fallback */ }
-  }
-  const demo:any = { products: SEED.products, categories: SEED.categories, orders: [],
-    stock: SEED.products.map((p:any)=>({id:p.id,name:p.name,stock:p.stock})),
-    coupons: COUPONS, customers: [], reviews: SEED.reviews,
-    settings: { announcement:"Cash on Delivery pure Bangladesh me", deliveryDhaka:70, deliveryOutside:130 } };
-  return ok(demo["settings"] ?? [], true);
+import { ok, fail, supabaseConfigured, supa, requireAdmin, revalidateStore } from "@/server";
+
+const DEFAULTS = { announcement: "Cash on Delivery pure Bangladesh me · Coupon SPIRE10 = extra 10% OFF", deliveryDhaka: 70, deliveryOutside: 130, freeDeliveryAbove: 999 };
+
+export async function GET(req: Request) {
+  const auth = await requireAdmin(req); if (auth instanceof Response) return auth;
+  if (!supabaseConfigured()) return ok(DEFAULTS, true);
+  try {
+    const rows = await supa("settings?select=key,value");
+    return ok({ ...DEFAULTS, ...Object.fromEntries(rows.map((r: any) => [r.key, r.value])) });
+  } catch (e: any) { return fail(`Settings load nahi hui: ${e.message}`, 502); }
 }
-export async function POST(req: Request) {
-  const body = await req.json().catch(()=>({}));
-  if (supabaseConfigured()) {
-    const table = ("settings" as string) === "stock" ? "products" : "settings";
-    try { return ok(await supa(table, { method:"POST", body: JSON.stringify(body) })); } catch { /* demo */ }
-  }
-  return ok({ saved:true, ...body }, true);
+async function save(req: Request) {
+  const auth = await requireAdmin(req); if (auth instanceof Response) return auth;
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== "object") return fail("Galat request");
+  if (!supabaseConfigured()) return ok({ saved: true, demo: true }, true);
+  try {
+    const rows = Object.entries(body)
+      .filter(([k]) => ["announcement", "deliveryDhaka", "deliveryOutside", "freeDeliveryAbove"].includes(k))
+      .map(([key, value]) => ({ key, value }));
+    if (!rows.length) return fail("Koi valid setting nahi mili");
+    await supa("settings?on_conflict=key", { method: "POST",
+      headers: { Prefer: "return=representation,resolution=merge-duplicates" }, body: JSON.stringify(rows) });
+    revalidateStore();
+    return ok({ saved: true });
+  } catch (e: any) { return fail(`Settings save nahi hui: ${e.message}`, 502); }
 }
-export async function PATCH(req: Request) {
-  const body = await req.json().catch(()=>({}));
-  return ok({ saved:true, ...body }, !supabaseConfigured());
-}
-export async function DELETE() { return ok({ deleted:true }, !supabaseConfigured()); }
+export const POST = save;
+export const PATCH = save;
+export async function DELETE() { return fail("Settings delete nahi hoti", 405); }
