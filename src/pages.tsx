@@ -22,12 +22,19 @@ export function HomePage(){
   return <main>
     <section className="hero"><div className="wrap hero-grid">
       <div>
+        <Link className="offer-chip" href="/offers">🎉 Aaj ka offer <b>{CONFIG.couponCode}</b> code se extra {CONFIG.couponPercent}% OFF →</Link>
         <p className="eyebrow">Men's Fashion · COD Available</p>
         <h1>Dikhna hai <span className="gold">royal</span>, kharcha <span className="gold">smart</span>.</h1>
         <p style={{color:"#D8CFB8",maxWidth:520}}>Panjabi, gift combo, shirt, T-shirt, watch aur perfume — sab ek hi dukaan par. Pehle product haath me, phir paisa. Cash on Delivery pure Bangladesh me.</p>
         <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:20}}>
           <Link className="btn" href="/shop">Abhi Shopping Karein</Link>
           <Link className="btn btn-outline" href="/gift-combo">Gift Combo Dekhein</Link>
+        </div>
+        <div className="hero-stats">
+          <div><b>{products.length}+</b><span>Products</span></div>
+          <div><b>{categories.length}</b><span>Categories</span></div>
+          <div><b>{(products.reduce((a:any,x:any)=>a+(x.rating||0),0)/Math.max(1,products.length)).toFixed(1)}★</b><span>Avg rating</span></div>
+          <div><b>7 Din</b><span>Easy return</span></div>
         </div>
         <div className="trust">
           <div>💵 Cash on Delivery<span>Paisa product milne par</span></div>
@@ -40,17 +47,18 @@ export function HomePage(){
         <img src={resolveImage("/images/img-01.jpg")} alt="Panjabi" onError={imgFallback}/>
         <img src={resolveImage("/images/img-02.jpg")} alt="Gift Combo" onError={imgFallback}/>
         <img src={resolveImage("/images/img-03.jpg")} alt="Watch" onError={imgFallback}/>
-        <div className="float-card">★ Bestseller · {money(deal?.price||1100)} · Save {money((deal?.compareAt||1350)-(deal?.price||1100))}</div>
+        <div className="float-card">★ Bestseller<br/><b>{money(deal?.price||1100)}</b> <span className="mrp">{money(deal?.compareAt||1350)}</span> · Save {money((deal?.compareAt||1350)-(deal?.price||1100))}</div>
       </div>
     </div></section>
 
     <section className="section"><div className="wrap">
-      <p className="eyebrow">Category Chunein</p><h2>Jo chahiye, ek tap me <span className="gold">wahi</span></h2>
-      <div className="cat-grid" style={{marginTop:22}}>
+      <div className="section-head"><div><p className="eyebrow">Category Chunein</p><h2>Jo chahiye, ek tap me <span className="gold">wahi</span></h2></div>
+      <Link className="view-all" href="/categories">Saari Categories →</Link></div>
+      <div className="cat-grid">
         {categories.map((c:any)=>{const count=products.filter((p:any)=>p.category===c.slug).length;
           return <Link key={c.slug} href={`/category/${c.slug}`} className="cat-card">
             <img src={resolveImage(c.image)} alt={c.name} loading="lazy" onError={imgFallback}/>
-            <div><h3 style={{margin:0}}>{c.name}</h3><span>{count} products →</span></div></Link>})}
+            <div><h3 style={{margin:0}}>{c.name}</h3><span className="count-pill">{count} products →</span></div></Link>})}
       </div>
     </div></section>
 
@@ -66,36 +74,71 @@ export function HomePage(){
         </div></div>
     </div></section>
 
-    <section className="section" style={{paddingTop:0}}><div className="wrap">
-      <p className="eyebrow">Best Deals</p><h2>Aaj ke <span className="gold">best deals</span></h2>
-      <div className="grid" style={{marginTop:22}}>{[...products].sort((a:any,b:any)=>(b.compareAt-b.price)-(a.compareAt-a.price)).slice(0,8).map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>
+    <section className="section band"><div className="wrap">
+      <div className="section-head"><div><p className="eyebrow">Best Deals</p><h2>Aaj ke <span className="gold">best deals</span></h2></div>
+      <Link className="view-all" href="/offers">Saare Offers →</Link></div>
+      <div className="grid">{[...products].sort((a:any,b:any)=>(b.compareAt-b.price)-(a.compareAt-a.price)).slice(0,8).map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>
       <p style={{textAlign:"center",marginTop:26}}><Link className="btn btn-outline" href="/shop">Saare Products Dekhein</Link></p>
     </div></section>
 
     <section className="section" style={{paddingTop:0}}><div className="wrap">
-      <p className="eyebrow">New Arrivals</p><h2>Naya <span className="gold">collection</span></h2>
-      <div className="carousel" style={{marginTop:20}}>{byTag(products,"new").concat(products.slice(10,14)).slice(0,8).map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>
-      <p className="eyebrow" style={{marginTop:36}}>Best Sellers</p><h2>Sabse zyada <span className="gold">bikne wale</span></h2>
-      <div className="carousel" style={{marginTop:20}}>{byTag(products,"best-seller").slice(0,8).map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>
+      <div className="section-head"><div><p className="eyebrow">New Arrivals</p><h2>Naya <span className="gold">collection</span></h2></div>
+      <Link className="view-all" href="/new-arrivals">Sab Naya →</Link></div>
+      <div className="carousel">{byTag(products,"new").concat(products.slice(10,14)).slice(0,8).map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>
+      <div className="section-head" style={{marginTop:40}}><div><p className="eyebrow">Best Sellers</p><h2>Sabse zyada <span className="gold">bikne wale</span></h2></div>
+      <Link className="view-all" href="/best-sellers">Saare Best Sellers →</Link></div>
+      <div className="carousel">{byTag(products,"best-seller").slice(0,8).map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>
     </div></section>
 
-    <section className="section" style={{paddingTop:0}}><div className="wrap">
-      <p className="eyebrow">Reviews</p><h2>Customers kya <span className="gold">kehte hain</span></h2>
-      <div className="carousel" style={{marginTop:20}}>{approved.map((r:any)=>
-        <div key={r.id} className="review-card"><Stars n={r.rating}/><p>“{r.text}”</p><b>{r.name}</b><div className="muted">{r.product}</div></div>)}
+    <section className="section band"><div className="wrap">
+      <div className="section-head"><div><p className="eyebrow">Kyun StyleSpire</p><h2>Bharosa, bina <span className="gold">risk</span> ke</h2></div></div>
+      <div className="why-grid">
+        <div className="why-card"><span className="ic">💵</span><h3>Pehle product, phir paisa</h3><p className="muted">Cash on Delivery pure Bangladesh me — parcel haath me aane par hi payment.</p></div>
+        <div className="why-card"><span className="ic">✔️</span><h3>Quality checked packing</h3><p className="muted">Har order photo jaisa check karke pack hota hai, galat nikle to exchange.</p></div>
+        <div className="why-card"><span className="ic">🚚</span><h3>Tez delivery</h3><p className="muted">Dhaka 1–2 din ({money(CONFIG.deliveryDhaka)}), bahar 2–5 din ({money(CONFIG.deliveryOutside)}). {money(CONFIG.freeDeliveryAbove)}+ par free.</p></div>
+        <div className="why-card"><span className="ic">↩️</span><h3>7 din easy return</h3><p className="muted">Size galat ho jaye to 7 din me exchange, bina jhanjhat WhatsApp par.</p></div>
+      </div>
+    </div></section>
+
+    <section className="section"><div className="wrap">
+      <div className="section-head"><div><p className="eyebrow">Reviews</p><h2>Customers kya <span className="gold">kehte hain</span></h2></div></div>
+      <div className="carousel">{approved.map((r:any)=>
+        <div key={r.id} className="review-card"><Stars n={r.rating}/><p>“{r.text}”</p><b>{r.name}</b><span className="verified">✓ Verified Buyer</span><div className="muted">{r.product}</div></div>)}
       </div>
       <ReviewForm/>
     </div></section>
 
     <section className="section" style={{paddingTop:0}}><div className="wrap">
-      <p className="eyebrow">Order Karna Aasan</p><h2>Order karna <span className="gold">bahut aasan</span> hai</h2>
-      <div className="steps" style={{marginTop:22}}>
+      <NewsletterBlock/>
+    </div></section>
+
+    <section className="section" style={{paddingTop:0}}><div className="wrap">
+      <div className="section-head"><div><p className="eyebrow">Order Karna Aasan</p><h2>Order karna <span className="gold">bahut aasan</span> hai</h2></div>
+      <Link className="view-all" href="/track-order">Order Track Karein →</Link></div>
+      <div className="steps">
         <div className="step"><b>01</b><h3>Product aur size chunein</h3><p className="muted">Pasandida product par Buy Now dabayein, size M/L/XL select karein.</p></div>
         <div className="step"><b>02</b><h3>Naam, mobile, address bharein</h3><p className="muted">Checkout par details dalein. Coupon {CONFIG.couponCode} se extra {CONFIG.couponPercent}% discount.</p></div>
         <div className="step"><b>03</b><h3>Delivery par cash dein</h3><p className="muted">Hum call karke order confirm karenge. Product haath me aane par hi paisa.</p></div>
       </div>
     </div></section>
   </main>;
+}
+
+export function NewsletterBlock(){
+  const {addSubscriber,setToast}=useStore();
+  const [email,setEmail]=useState("");
+  const subscribe=()=>{ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setToast("Sahi email likhein");return}
+    addSubscriber(email); setEmail(""); setToast("Shukriya! Offers aapko email par milenge ✓");
+    fetch("/api/newsletter",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})}).catch(()=>{}); };
+  return <div className="newsletter-block">
+    <p className="eyebrow">Offers Sabse Pehle</p>
+    <h2>Naye design aur discount, <span className="gold">seedha email par</span></h2>
+    <p style={{color:"#D8CFB8",maxWidth:560}}>Spam nahi, sirf kaam ke offers. {CONFIG.couponCode} code se pehle order par extra {CONFIG.couponPercent}% discount bhi milega.</p>
+    <form className="newsletter-form" onSubmit={e=>{e.preventDefault();subscribe()}}>
+      <input type="email" placeholder="Aapka email" value={email} onChange={e=>setEmail(e.target.value)} aria-label="Email" autoComplete="email"/>
+      <button className="btn">Join Karein</button>
+    </form>
+  </div>;
 }
 
 export function ReviewForm(){
@@ -310,7 +353,7 @@ export function ProductPage({slug}:{slug:string}){
     {related.length>0&&<><h2 style={{marginTop:40}}>Ye bhi <span className="gold">pasand aayega</span></h2>
       <div className="grid" style={{marginTop:18}}>{related.map((x:any)=><ProductCard key={x.id} p={x}/>)}</div></>}
     <div className="sticky-buy">
-      <div style={{flex:1}}><b>{money(p.price)}</b>{p.compareAt>p.price&&<span className="mrp">{money(p.compareAt)}</span>}</div>
+      <div style={{flex:1}}><span className="price">{money(p.price)}</span>{p.compareAt>p.price&&<><span className="mrp">{money(p.compareAt)}</span><div className="save" style={{fontSize:".8rem"}}>Save {money(p.compareAt-p.price)} · COD</div></>}</div>
       <button className="btn btn-sm" disabled={p.stock===0} onClick={()=>{if(validate())addToCart(p,size,colour,qty);else window.scrollTo({top:0,behavior:"smooth"})}}>Add to Cart</button>
       <button className="btn btn-outline btn-sm" disabled={p.stock===0} onClick={()=>{if(validate()){addToCart(p,size,colour,qty);router.push("/checkout")}else window.scrollTo({top:0,behavior:"smooth"})}}>Buy Now</button>
     </div>

@@ -168,3 +168,67 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 10p
 .low{color:#ff6b7a;font-weight:800}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{.no-print{display:none!important}body{background:#fff;color:#000}}
+
+/* ===== 002 redesign polish (speckit) ===== */
+:root{--shadow:0 18px 44px rgba(0,0,0,.32);--gold-grad:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--gold3))}
+.section.band{background:linear-gradient(180deg,var(--surface),var(--bg));border-block:1px solid var(--border)}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.section-head h2{margin:0}.section-head .eyebrow{display:flex;align-items:center;gap:10px}
+.section-head .eyebrow:before{content:"";width:34px;height:2px;background:var(--gold-grad);border-radius:2px}
+.view-all{font-weight:800;color:var(--gold2);min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:8px 4px}
+.view-all:hover{text-decoration:underline;text-underline-offset:4px}
+.offer-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px dashed var(--gold);background:rgba(201,162,75,.14);color:var(--gold2);font-weight:800;margin-bottom:18px}
+.offer-chip b{background:var(--gold-grad);color:#171205;padding:2px 10px;border-radius:999px;letter-spacing:.06em}
+.hero{position:relative;overflow:hidden}
+.hero:before{content:"STYLE";position:absolute;right:-10px;top:6px;font-family:"Playfair Display",serif;font-weight:900;font-size:clamp(5rem,16vw,11rem);letter-spacing:.04em;color:transparent;-webkit-text-stroke:1px rgba(201,162,75,.22);pointer-events:none;line-height:1}
+.hero-grid{position:relative}
+.hero-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:26px;max-width:560px}
+@media(min-width:640px){.hero-stats{grid-template-columns:repeat(4,1fr)}}
+.hero-stats div{border-left:2px solid var(--gold);padding:2px 0 2px 12px}
+.hero-stats b{display:block;font-family:"Playfair Display",serif;font-size:1.45rem;color:var(--gold2);line-height:1.1}
+.hero-stats span{color:#CFC5AB;font-size:.82rem}
+.hero-collage img{border:1px solid rgba(201,162,75,.45);box-shadow:var(--shadow)}
+.hero-collage img:nth-child(2){transform:rotate(1.6deg)}
+.hero-collage img:nth-child(3){transform:rotate(-1.6deg)}
+.float-card{box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+.float-card b{color:var(--gold2);font-size:1.15rem}
+.trust div{box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.marquee{border-bottom:1px solid var(--gold3);letter-spacing:.02em}
+header.site{box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.logo-mark{box-shadow:0 6px 16px rgba(201,162,75,.4)}
+.card{box-shadow:0 6px 18px rgba(0,0,0,.14)}
+.card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.card .price{font-size:1.28rem;color:var(--gold2)}
+[data-theme="light"] .card .price{color:var(--gold3)}
+.save-pill{display:inline-block;background:rgba(31,157,85,.16);color:#3ddc84;font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:999px;width:fit-content}
+[data-theme="light"] .save-pill{color:#147a3e}
+.off-badge{box-shadow:0 6px 14px rgba(215,38,61,.45);font-size:.8rem;padding:5px 11px}
+.cat-card{box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.cat-card img{transition:.45s}.cat-card:hover img{transform:scale(1.07)}
+.cat-card:hover{border-color:var(--gold3)}
+.count-pill{display:inline-block;background:rgba(11,11,13,.78);border:1px solid rgba(201,162,75,.6);color:var(--gold2);font-weight:700;font-size:.8rem;padding:3px 11px;border-radius:999px;margin-top:6px}
+.deal{box-shadow:var(--shadow);background:radial-gradient(640px 300px at 90% 0%,rgba(201,162,75,.3),transparent 60%),linear-gradient(135deg,#1B1508,#0B0B0D)}
+.why-grid{display:grid;gap:14px}@media(min-width:900px){.why-grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:560px) and (max-width:899px){.why-grid{grid-template-columns:repeat(2,1fr)}}
+.why-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:0 8px 22px rgba(0,0,0,.14)}
+.why-card .ic{font-size:1.9rem;display:block;margin-bottom:10px}
+.review-card{position:relative;box-shadow:0 8px 22px rgba(0,0,0,.14)}
+.review-card:before{content:"\201C";position:absolute;top:2px;right:16px;font-family:"Playfair Display",serif;font-size:3.4rem;color:var(--gold);opacity:.5;line-height:1}
+.verified{display:inline-block;background:rgba(31,157,85,.16);color:#3ddc84;font-size:.75rem;font-weight:800;padding:2px 9px;border-radius:999px;margin-left:8px;vertical-align:middle}
+[data-theme="light"] .verified{color:#147a3e}
+.newsletter-block{background:radial-gradient(700px 320px at 10% 0%,rgba(201,162,75,.32),transparent 60%),linear-gradient(135deg,#1B1508,#0B0B0D);border:1px solid var(--gold3);border-radius:26px;padding:34px 24px;color:var(--cream);box-shadow:var(--shadow)}
+.newsletter-form{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;max-width:560px}
+.newsletter-form input{flex:1;min-width:min(260px,100%);background:rgba(245,238,220,.08);border-color:rgba(201,162,75,.5);color:var(--cream)}
+.newsletter-form input::placeholder{color:#B9B09A}
+.footer-word{font-family:"Playfair Display",serif;font-weight:900;font-size:clamp(2.6rem,9vw,5.4rem);line-height:1;color:transparent;-webkit-text-stroke:1px rgba(201,162,75,.55);letter-spacing:.02em;margin:34px 0 6px;white-space:nowrap;overflow:hidden}
+.pay-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.pay-row span{border:1px solid #3a3527;background:#14120c;color:#E3C374;font-weight:800;font-size:.85rem;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.bottom-nav a{border-radius:14px;margin:4px 2px}
+.bottom-nav a.active{background:rgba(201,162,75,.18);color:var(--gold2)}
+.sticky-buy{box-shadow:0 -12px 30px rgba(0,0,0,.3)}
+.sticky-buy .price{color:var(--gold2);font-size:1.25rem}
+.btn{box-shadow:0 10px 24px rgba(201,162,75,.28)}
+.btn-outline{box-shadow:none}
+[data-theme="light"] .hero-stats span{color:#D8CFB8}
+[data-theme="light"] .trust div{background:#FFFDF6}
+@media(prefers-reduced-motion:reduce){.hero-collage img{transform:none}.card:hover,.cat-card:hover img{transform:none}}

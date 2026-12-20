@@ -26,7 +26,7 @@ export function ProductCard({p}:{p:any}){
       <Link href={`/product/${p.slug}`} className="card-name">{p.name}</Link>
       <Stars n={p.rating}/> <span className="muted" style={{fontSize:".85rem"}}>({p.reviewsCount})</span>
       <div><span className="price">{money(p.price)}</span>{p.compareAt>p.price&&<span className="mrp">{money(p.compareAt)}</span>}</div>
-      {p.compareAt>p.price&&<span className="save">Save {money(p.compareAt-p.price)}</span>}
+      {p.compareAt>p.price&&<span className="save-pill">Save {money(p.compareAt-p.price)}</span>}
       {p.stock<=5&&p.stock>0&&<span className="low">Sirf {p.stock} bache</span>}
       {p.stock===0&&<span className="low">Sold out</span>}
       <div className="card-actions">
@@ -144,7 +144,9 @@ export function Footer(){
       <button className="btn btn-block" onClick={subscribe}>Join Karein</button>
       <p style={{color:"#B9B09A"}}>COD · bKash · Nagad · 7-Day Return<br/>Support: Subah 9 – Raat 10</p></div>
   </div>
-  <div className="wrap" style={{borderTop:"1px solid #2A2A32",marginTop:30,paddingTop:18,color:"#8f8875"}}>© {new Date().getFullYear()} StyleSpire Collection. All rights reserved.</div>
+  <div className="wrap"><div className="footer-word" aria-hidden="true">STYLE SPIRE</div>
+  <div className="pay-row"><span>💵 Cash on Delivery</span><span>bKash</span><span>Nagad</span><span>🚚 Dhaka {money(CONFIG.deliveryDhaka)} · Bahar {money(CONFIG.deliveryOutside)}</span><span>↩️ 7-Day Return</span></div></div>
+  <div className="wrap" style={{borderTop:"1px solid #2A2A32",marginTop:26,paddingTop:18,color:"#8f8875"}}>© {new Date().getFullYear()} StyleSpire Collection. All rights reserved. · {CONFIG.tagline}</div>
   </footer>;
 }
 
