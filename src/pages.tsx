@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CONFIG, money, catName, subName } from "./data";
 import { useStore } from "./store";
-import { ProductCard, Stars, Empty, useTitle, imgFallback, tiltHandlers, Swatches } from "./components";
+import { ProductCard, Stars, Empty, useTitle, imgFallback, tiltHandlers, Swatches, SWATCH } from "./components";
 import { resolveImage } from "./images";
 import { Icon } from "./icons";
 
@@ -18,13 +18,13 @@ export function groupVariants(list:any[]){
   return [...map.values()].map(v=>({p:v[0],variants:v}));
 }
 export function CountUp({to,suffix=""}:{to:number;suffix?:string}){
-  const [n,setN]=useState(0); const ref=useRef<HTMLSpanElement>(null);
+  const [n,setN]=useState(to); const ref=useRef<HTMLSpanElement>(null);
   useEffect(()=>{
     const el=ref.current; if(!el) return;
     if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setN(to);return;}
-    let raf=0; const io=new IntersectionObserver(es=>{ if(!es[0].isIntersecting) return; io.disconnect();
+    let raf=0; const io=new IntersectionObserver(es=>{ if(!es[0].isIntersecting) return; io.disconnect(); setN(0);
       const t0=performance.now();
-      const tick=(t:number)=>{const k=Math.min(1,(t-t0)/900); setN(Math.round(to*(1-Math.pow(1-k,3)))); if(k<1) raf=requestAnimationFrame(tick);};
+      const tick=(t:number)=>{const k=Math.max(0,Math.min(1,(t-t0)/900)); setN(Math.round(to*(1-Math.pow(1-k,3)))); if(k<1) raf=requestAnimationFrame(tick);};
       raf=requestAnimationFrame(tick);
     },{threshold:.4});
     io.observe(el); return ()=>{io.disconnect(); if(raf) cancelAnimationFrame(raf);};
@@ -134,8 +134,8 @@ export function HomePage(){
         <div className="hero-stats">
           <div><b><CountUp to={products.length} suffix="+"/></b><span>Products</span></div>
           <div><b><CountUp to={categories.length}/></b><span>Categories</span></div>
-          <div><b>COD</b><span>Paisa product milne par</span></div>
           <div><b>7 Din</b><span>Easy return</span></div>
+          <div><b>COD</b><span>Paisa product milne par</span></div>
         </div>
       </div>
       <Hero3D deal={deal}/>
@@ -296,17 +296,22 @@ export function CategoriesPage(){
         <Link href={`/category/${c.slug}`} aria-label={c.name}>
           <img decoding="async" src={resolveImage(c.image)} alt={c.name} loading="lazy" onError={imgFallback}/></Link>
         <div><h3 style={{margin:0}}><Link href={`/category/${c.slug}`}>{c.name}</Link></h3>
-          {c.subs.length>0&&<span className="cat-subs">{c.subs.map((sub:any)=>
-            <Link key={sub.slug} className="chip chip-sm" href={`/category/${c.slug}/${sub.slug}`}>{sub.name}</Link>)}</span>}
+          {c.subs.length>0&&<span className="cat-subs" title={c.subs.map((x:any)=>x.name).join(", ")}>{c.subs.slice(0,2).map((sub:any)=>
+            <Link key={sub.slug} className="chip chip-sm" href={`/category/${c.slug}/${sub.slug}`}>{sub.name}</Link>)}
+            {c.subs.length>2&&<span className="chip chip-sm cat-more" aria-label={`Aur ${c.subs.length-2} sub-category`}>+{c.subs.length-2}</span>}</span>}
           <Link href={`/category/${c.slug}`} className="count-pill">{products.filter((x:any)=>x.category===c.slug).length} products <span aria-hidden="true">→</span></Link>
         </div></article>)}
     </div></main>;
 }
 
+
+type Params=Record<string,string|string[]|undefined>;
+const toSP=(params?:Params)=>{const sp=new URLSearchParams();
+  Object.entries(params||{}).forEach(([k,v])=>{if(v!==undefined)sp.set(k,Array.isArray(v)?v[0]:v)});return sp;};
 function applyFilters(list:any[],sp:URLSearchParams){
   let out=[...list];
   const sizes=sp.get("size")?.split(",").filter(Boolean)||[];
-  const colors=sp.get("color")?.split(",").filter(Boolean)||[];
+  const colors=(sp.get("colour")||sp.get("color")||"").split(",").filter(Boolean);
   const min=+(sp.get("min")||0), max=+(sp.get("max")||0);
   if(sizes.length) out=out.filter(p=>p.sizes?.some((s:string)=>sizes.includes(s)));
   if(colors.length) out=out.filter(p=>p.colours?.some((c:string)=>colors.includes(c)));
@@ -316,112 +321,157 @@ function applyFilters(list:any[],sp:URLSearchParams){
   const sort=sp.get("sort")||"default";
   if(sort==="price_asc") out.sort((a,b)=>a.price-b.price);
   if(sort==="price_desc") out.sort((a,b)=>b.price-a.price);
-  if(sort==="newest") out.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+  if(sort==="newest") out.sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
   if(sort==="bestselling") out.sort((a,b)=>(b.sold||0)-(a.sold||0));
-  if(sort==="discount") out.sort((a,b)=>((b.compareAt-b.price)/b.compareAt)-((a.compareAt-a.price)/a.compareAt));
+  if(sort==="discount") out.sort((a,b)=>((b.compareAt-b.price)/Math.max(1,b.compareAt))-((a.compareAt-a.price)/Math.max(1,a.compareAt)));
   return out;
 }
-
-const LISTING_HEROES:any={
-  shop:["shop","Saare Products","Har category ek jagah — panjabi se perfume tak, sab Cash on Delivery par."],
-  "new-arrivals":["new","Naya Collection","Abhi-abhi aaye design — pehle aap dekhein, size khatam hone se pehle."],
-  "best-sellers":["best","Best Sellers","Sabse zyada bikne wale design, colour variants ke saath."],
-  offers:["offers","Offers %","Har product par discount, upar se SPIRE10 se extra 10% OFF."],
-  "gift-combo":["gift","Gift Combo","Dene ke liye perfect set — packing ready, COD par bhejein."],
-  search:["search","Search Karein","Kurta, shirt, ghadi, gift combo — jo chahiye wahi milega."],
+const LISTING_META:any={
+  shop:["SAARI COLLECTION","Saare <i>Products</i>","Har category ek jagah — panjabi se perfume tak, COD par."],
+  "new-arrivals":["NAYA COLLECTION","New <i>Arrivals</i>","Abhi-abhi aaye design: pehle aap dekhein, size khatam hone se pehle."],
+  "best-sellers":["BEST SELLERS","Sabse zyada <i>pasand kiye gaye</i>","Sabse zyada bikne wale design, rank ke saath."],
+  offers:["OFFERS","Aaj ke <i>offers</i>","Har product par discount, upar se SPIRE10 se extra 10% OFF."],
+  "gift-combo":["GIFT COMBO","Gift <i>Combo</i>","Dene ke liye perfect set — packing ready, COD par bhejein."],
+  search:["SEARCH","Search <i>karein</i>","Kurta, shirt, ghadi, gift combo — jo chahiye wahi milega."],
 };
-export function ListingPage({title,base,crumb,catSlug,hero}:{title:string;base:any[];crumb:any;catSlug?:string;hero?:string}){
+const PAGE_SIZE=12;
+export function ListingPage({title,descriptor,crumb,catSlug,subSlug,hero,params,extra}:{title:string;descriptor:string;crumb:any;catSlug?:string;subSlug?:string;hero?:string;params?:Params;extra?:any}){
   useTitle(title);
-  const sp=useSearchParams(); const router=useRouter();
+  const router=useRouter();
   const {categories,products}=useStore();
   const [sheet,setSheet]=useState(false);
-  const list=useMemo(()=>applyFilters(base,new URLSearchParams(sp.toString())),[base,sp]);
+  const [density,setDensity]=useState(4);
+  useEffect(()=>{const d=+(localStorage.getItem("ss-density")||4); if(d===3||d===4)setDensity(d);},[]);
+  const sp=toSP(params);
+  const base=useMemo(()=>{
+    if(descriptor==="shop")return products;
+    if(descriptor==="category")return products.filter((p:any)=>p.category===catSlug&&(!subSlug||p.sub===subSlug));
+    if(descriptor==="new-arrivals")return [...byTag(products,"new")].sort((a:any,b:any)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+    if(descriptor==="best-sellers")return [...byTag(products,"best-seller")].sort((a:any,b:any)=>(b.sold||0)-(a.sold||0));
+    if(descriptor==="offers")return products.filter((p:any)=>p.compareAt>p.price);
+    if(descriptor==="gift-combo")return products.filter((p:any)=>p.category==="gift-combo");
+    return products;
+  },[products,descriptor,catSlug,subSlug]);
+  const list=useMemo(()=>applyFilters(base,sp),[base,params]); // eslint-disable-line
+  const page=Math.max(1,+(sp.get("page")||1));
+  const shown=list.slice(0,page*PAGE_SIZE);
   const cat=categories.find((c:any)=>c.slug===catSlug);
   const setParam=(key:string,value:string)=>{
     const next=new URLSearchParams(sp.toString());
-    if(value) next.set(key,value); else next.delete(key);
+    if(value)next.set(key,value);else next.delete(key);
+    if(key!=="page")next.delete("page");
     router.push(`?${next.toString()}`,{scroll:false});
   };
   const toggleList=(key:string,value:string)=>{
     const cur=(sp.get(key)||"").split(",").filter(Boolean);
-    const next=cur.includes(value)?cur.filter(x=>x!==value):[...cur,value];
-    setParam(key,next.join(","));
+    setParam(key,(cur.includes(value)?cur.filter(x=>x!==value):[...cur,value]).join(","));
   };
   const allSizes=["M","L","XL","XXL"];
-  const allColors=[...new Set(base.flatMap((p:any)=>p.colours||[]))] as string[];
+  const colourCounts=new Map<string,number>();
+  base.forEach((p:any)=>(p.colours||[]).forEach((c:string)=>colourCounts.set(c,(colourCounts.get(c)||0)+1)));
+  const allColors=[...colourCounts.keys()];
   const maxPrice=Math.max(500,...base.map((p:any)=>p.price));
+  const minPrice=Math.min(...base.map((p:any)=>p.price),maxPrice);
   const selSizes=(sp.get("size")||"").split(",").filter(Boolean);
-  const selColors=(sp.get("color")||"").split(",").filter(Boolean);
+  const selColors=(sp.get("colour")||sp.get("color")||"").split(",").filter(Boolean);
   const activeChips:[string,string,string][]=[
     ...selSizes.map((v:string)=>["size",v,`Size ${v}`] as [string,string,string]),
-    ...selColors.map((v:string)=>["color",v,v] as [string,string,string]),
+    ...selColors.map((v:string)=>["colour",v,v] as [string,string,string]),
     ...(sp.get("min")?[["min","","Min "+money(+sp.get("min")!)] as [string,string,string]]:[]),
     ...(sp.get("max")?[["max","","Max "+money(+sp.get("max")!)] as [string,string,string]]:[]),
     ...(sp.get("inStock")==="1"?[["inStock","","Stock me hai"] as [string,string,string]]:[]),
   ];
-  const filterUI=<div>
-    <h3>Filters</h3>
-    <h4>Size</h4>
-    <div className="chips" style={{padding:"4px 0"}}>{allSizes.map(sz=>
-      <button key={sz} type="button" className={`chip ${selSizes.includes(sz)?"active":""}`} aria-pressed={selSizes.includes(sz)}
-        onClick={()=>toggleList("size",sz)}>{sz}</button>)}</div>
-    <h4>Colour</h4>
-    <div style={{display:"flex",flexWrap:"wrap",gap:8}}>{allColors.map(c=>
-      <button key={c} type="button" className={`filter-chip ${selColors.includes(c)?"active":""}`} aria-pressed={selColors.includes(c)}
-        onClick={()=>toggleList("color",c)}><Swatches colours={[c]}/>{c}</button>)}</div>
-    <h4>Price</h4>
-    <label className="muted" style={{fontSize:".88rem"}}>Zyada se zyada: <b style={{color:"var(--emerald2)"}}>{money(+(sp.get("max")||maxPrice))}</b>
-      <input type="range" min={200} max={maxPrice} step={50} aria-label="Maximum price"
-        value={+(sp.get("max")||maxPrice)} onChange={e=>setParam("max",+e.target.value>=maxPrice?"":e.target.value)}/></label>
-    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
-      <input type="number" inputMode="numeric" placeholder="Min" aria-label="Minimum price" defaultValue={sp.get("min")||""} onBlur={e=>setParam("min",e.target.value)}/>
-      <input type="number" inputMode="numeric" placeholder="Max" aria-label="Maximum price" defaultValue={sp.get("max")||""} onBlur={e=>setParam("max",e.target.value)}/>
-    </div>
-    <h4>Availability</h4>
-    <button type="button" role="switch" aria-checked={sp.get("inStock")==="1"} className={`switch ${sp.get("inStock")==="1"?"on":""}`}
-      onClick={()=>setParam("inStock",sp.get("inStock")==="1"?"":"1")}>
-      <span className="switch-knob" aria-hidden="true"/> Sirf stock me hai</button>
-    <button className="btn btn-outline btn-block" style={{marginTop:16}} onClick={()=>router.push("?",{scroll:false})}>Filters Reset</button>
+  const clearAll=()=>router.push("?",{scroll:false});
+  const filterUI=<div className="filter-groups">
+    <div className="filter-top"><h3>Filters</h3><button type="button" className="clear-all" onClick={clearAll}>Clear all</button></div>
+    <details open className="filter-group"><summary>Size</summary>
+      <div className="size-chips">{allSizes.map(sz=>{const exists=base.some((p:any)=>p.sizes?.includes(sz)&&p.stock>0);
+        return <button key={sz} type="button" disabled={!exists} className={`size-chip ${selSizes.includes(sz)?"active":""}`}
+          aria-pressed={selSizes.includes(sz)} onClick={()=>toggleList("size",sz)}>{sz}</button>})}</div></details>
+    <details open className="filter-group"><summary>Colour</summary>
+      <div className="colour-grid">{allColors.map(c=>
+        <button key={c} type="button" title={`${c} (${colourCounts.get(c)})`} aria-label={`${c}, ${colourCounts.get(c)} products`}
+          aria-pressed={selColors.includes(c)} className={`colour-swatch ${selColors.includes(c)?"active":""}`}
+          style={{background:SWATCH[c]||"var(--surface2)"}} onClick={()=>toggleList("colour",c)}/>)}</div></details>
+    <details open className="filter-group"><summary>Price</summary>
+      <div className="price-ranges">
+        <input type="range" min={minPrice} max={maxPrice} step={50} aria-label="Minimum price range"
+          value={+(sp.get("min")||minPrice)} onChange={e=>setParam("min",+e.target.value<=minPrice?"":e.target.value)}/>
+        <input type="range" min={minPrice} max={maxPrice} step={50} aria-label="Maximum price range"
+          value={+(sp.get("max")||maxPrice)} onChange={e=>setParam("max",+e.target.value>=maxPrice?"":e.target.value)}/>
+      </div>
+      <div className="price-inputs">
+        <label><span>৳</span><input type="number" inputMode="numeric" aria-label="Minimum price" placeholder={String(minPrice)}
+          defaultValue={sp.get("min")||""} onBlur={e=>setParam("min",e.target.value)}/></label>
+        <label><span>৳</span><input type="number" inputMode="numeric" aria-label="Maximum price" placeholder={String(maxPrice)}
+          defaultValue={sp.get("max")||""} onBlur={e=>setParam("max",e.target.value)}/></label>
+      </div></details>
+    <details className="filter-group"><summary>Availability</summary>
+      <button type="button" role="switch" aria-checked={sp.get("inStock")==="1"} className={`switch-row ${sp.get("inStock")==="1"?"on":""}`}
+        onClick={()=>setParam("inStock",sp.get("inStock")==="1"?"":"1")}>
+        <span className="switch-track" aria-hidden="true"><span/></span> Sirf stock me hai</button></details>
   </div>;
-  const heroInfo=hero?LISTING_HEROES[hero]:null;
-  return <main className="wrap section" style={{paddingTop:10}}>
+  const meta=hero?LISTING_META[hero]:null;
+  const eyebrow=meta?meta[0]:"CATEGORY";
+  const h1html=meta?meta[1]:title;
+  const sub=meta?meta[2]:`${title} collection — premium quality, Cash on Delivery, 7 din easy return.`;
+  return <main className="wrap listing-main">
     <p className="breadcrumb">{crumb}</p>
-    {cat?<div className="cat-hero spotlight reveal" data-spotlight><img decoding="async" loading="lazy" src={resolveImage(cat.image)} alt="" onError={imgFallback}/>
-      <div className="cat-hero-in"><p className="eyebrow">Category</p><h1>{title}</h1>
-      <p>{cat.name} collection — premium quality, Cash on Delivery, 7 din easy return.</p>
-      <span className="count-pill">{base.length} products</span></div></div>
-    :heroInfo?<div className={`listing-hero listing-hero-${heroInfo[0]} glass glow-border spotlight reveal`} data-spotlight>
-      <p className="eyebrow">{heroInfo[1]}</p><h1>{title}</h1><p className="text2" style={{maxWidth:560}}>{heroInfo[2]}</p>
-      <span className="count-pill">{base.length} products</span>
-      {hero==="offers"&&<Link className="chip active" href="/offers?sort=discount" style={{marginLeft:8}}>Sabse zyada bachat pehle</Link>}
+    <div className="listing-head">
+      <div><p className="eyebrow eyebrow-champagne">{eyebrow}</p>
+        <h1 dangerouslySetInnerHTML={{__html:h1html.replace(/<i>(.*?)<\/i>/,'<span class="gold">$1</span>')}}/>
+        <p className="listing-sub">{sub}</p></div>
+      <span className="count-pill listing-count">{base.length} products</span>
     </div>
-    :<h1>{title}</h1>}
-    {cat?.subs?.length>0&&<div className="chips">
-      <Link className={`chip ${typeof window!=="undefined"&&!window.location.pathname.split("/")[3]?"active":""}`} href={`/category/${cat.slug}`}>Sab {cat.name}</Link>
-      {cat.subs.map((sub:any)=><Link key={sub.slug}
-        className={`chip ${typeof window!=="undefined"&&window.location.pathname.endsWith("/"+sub.slug)?"active":""}`}
+    {extra}
+    {cat?.subs?.length>0&&<div className="chips sub-chips">
+      <Link className={`chip ${!subSlug?"active":""}`} href={`/category/${cat.slug}`}>Sab {cat.name}</Link>
+      {cat.subs.map((sub:any)=><Link key={sub.slug} className={`chip ${subSlug===sub.slug?"active":""}`}
         href={`/category/${cat.slug}/${sub.slug}`}>{sub.name}</Link>)}
     </div>}
     <div className="listing">
       <aside className="filters glass">{filterUI}</aside>
-      <div>
+      <div className="listing-body">
         <div className="toolbar glass">
-          <button className="btn btn-outline btn-sm" onClick={()=>setSheet(true)}><Icon name="settings" size={17}/> Filters{activeChips.length>0&&` (${activeChips.length})`}</button>
-          <span className="muted">{list.length} products</span>
-          <select aria-label="Sort" value={sp.get("sort")||"default"} onChange={e=>setParam("sort",e.target.value)}>
+          <span className="showing">Showing {shown.length} of {list.length}</span>
+          <nav className="toolbar-cats" aria-label="Categories">
+            <Link href="/shop" className={descriptor==="shop"?"active":""}>All</Link>
+            {categories.map((c:any)=><Link key={c.slug} href={`/category/${c.slug}`}
+              className={catSlug===c.slug?"active":""}>{c.name}</Link>)}
+          </nav>
+          <button className="btn btn-outline btn-sm filters-btn" onClick={()=>setSheet(true)}>
+            <Icon name="settings" size={16}/> Filters{activeChips.length>0&&` (${activeChips.length})`}</button>
+          <div className="density" role="group" aria-label="Grid columns">
+            {[3,4].map(n=><button key={n} type="button" aria-pressed={density===n} className={density===n?"active":""}
+              onClick={()=>{setDensity(n);try{localStorage.setItem("ss-density",String(n))}catch{}}}>{n}</button>)}
+          </div>
+          <select aria-label="Sort" className="sort-select" value={sp.get("sort")||"default"} onChange={e=>setParam("sort",e.target.value)}>
             <option value="default">Sort: Default</option><option value="newest">Newest</option>
             <option value="price_asc">Price: Kam → Zyada</option><option value="price_desc">Price: Zyada → Kam</option>
             <option value="bestselling">Best Selling</option><option value="discount">Sabse Zyada Bachat</option>
           </select>
         </div>
-        {activeChips.length>0&&<div className="chips" aria-label="Lage hue filters">
+        {activeChips.length>0&&<div className="chips active-chips" aria-label="Lage hue filters">
           {activeChips.map(([key,val,label])=><button key={key+val} className="chip active"
             aria-label={`${label} filter hatayein`}
             onClick={()=>val?toggleList(key,val):setParam(key,"")}>{label} <Icon name="close" size={13}/></button>)}
-          <button className="chip" onClick={()=>router.push("?",{scroll:false})}>Sab Clear</button>
+          <button className="chip" onClick={clearAll}>Sab Clear</button>
         </div>}
-        {list.length===0?<Empty text="Kuch nahi mila — filter badal kar try karein" cta="Saare Products" href="/shop"/>
-        :<div className="grid">{list.map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>}
+        {list.length===0?<div className="empty empty-state glass">
+            <div className="empty-ic"><Icon name="search" size={32}/></div>
+            <h3>Koi product nahi mila</h3><p>Filter badal kar try karein, ya ye categories dekhein:</p>
+            <div className="chips" style={{justifyContent:"center"}}>
+              {categories.slice(0,4).map((c:any)=><Link key={c.slug} className="chip" href={`/category/${c.slug}`}>{c.name}</Link>)}
+            </div>
+            <button className="btn" onClick={clearAll}>Clear filters</button></div>
+        :<><div className={`grid listing-grid cols-${density}`}>{shown.map((p:any,i:number)=>
+            <ProductCard key={p.id} p={p}
+              rank={descriptor==="best-sellers"&&!activeChips.length&&(sp.get("sort")||"default")==="default"?i+1:undefined}
+              badge={descriptor==="new-arrivals"?"NEW":undefined}/>)}</div>
+          {shown.length<list.length&&<p className="load-more">
+            <button className="btn btn-outline" onClick={()=>setParam("page",String(page+1))}>
+              Load more ({list.length-shown.length} aur)</button></p>}
+        </>}
         {cat&&base.length<=4&&<FewProductsExtras cat={cat} exclude={base}/>}
       </div>
     </div>
@@ -437,64 +487,67 @@ export function FewProductsExtras({cat,exclude}:{cat:any;exclude:any[]}){
     .sort((a:any,b:any)=>(b.compareAt-b.price)-(a.compareAt-a.price)).slice(0,4);
   const related=categories.filter((c:any)=>c.slug!==cat.slug).slice(0,4);
   return <div className="few-extras">
-    <div className="wa-cta glass glow-border reveal"><div><h3>{cat.name} me aur design chahiye?</h3>
+    <div className="wa-cta glass glow-border"><div><h3>{cat.name} me aur design chahiye?</h3>
       <p className="muted" style={{margin:0}}>WhatsApp par message karein — naye design aur size ki jaankari turant milegi.</p></div>
       <a className="btn" target="_blank" rel="noreferrer" href={`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Assalamu alaikum! "+cat.name+" ke aur design dikhayein.")}`}><Icon name="whatsapp" size={19}/> WhatsApp Karein</a></div>
-    <h2 style={{marginTop:36}}>Related <span className="gold">Categories</span></h2>
-    <div className="cat-grid" style={{marginTop:16}}>
-      {related.map((c:any)=><Link key={c.slug} href={`/category/${c.slug}`} className="cat-card tilt-card spotlight reveal" data-spotlight {...tiltHandlers(5)}>
+    <h2 style={{marginTop:32}}>Related <span className="gold">Categories</span></h2>
+    <div className="cat-grid" style={{marginTop:14}}>
+      {related.map((c:any)=><Link key={c.slug} href={`/category/${c.slug}`} className="cat-card tilt-card spotlight" data-spotlight {...tiltHandlers(5)}>
         <img decoding="async" src={resolveImage(c.image)} alt={c.name} loading="lazy" onError={imgFallback}/>
         <div><h3 style={{margin:0}}>{c.name}</h3><span className="count-pill">{products.filter((p:any)=>p.category===c.slug).length} products →</span></div></Link>)}
     </div>
-    <h2 style={{marginTop:36}}>You may also <span className="gold">like</span></h2>
-    <div className="grid" style={{marginTop:16}}>{also.map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>
+    <h2 style={{marginTop:32}}>You may also <span className="gold">like</span></h2>
+    <div className="grid" style={{marginTop:14}}>{also.map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>
   </div>;
 }
 
-export function ShopPage(){ const {products}=useStore();
-  return <ListingPage hero="shop" title="Saare Products" base={products} crumb={<><Link href="/">Home</Link> &gt; Shop</>}/>; }
-export function CategoryPage({slug}:{slug:string}){ const {products,categories}=useStore();
+export function ShopPage({params}:{params?:Params}){ 
+  return <ListingPage hero="shop" descriptor="shop" title="Saare Products" params={params} crumb={<><Link href="/">Home</Link> &gt; Shop</>}/>; }
+export function CategoryPage({slug,params}:{slug:string;params?:Params}){ const {categories}=useStore();
   const cat=categories.find((c:any)=>c.slug===slug);
   if(!cat) return <main className="wrap section"><Empty icon="compass" text="Ye category nahi mili" cta="Categories Dekhein" href="/categories"/></main>;
-  return <ListingPage title={cat.name} catSlug={slug} base={products.filter((p:any)=>p.category===slug)}
+  return <ListingPage title={cat.name} descriptor="category" catSlug={slug} params={params}
     crumb={<><Link href="/">Home</Link> &gt; <Link href="/categories">Categories</Link> &gt; {cat.name}</>}/>; }
-export function SubCategoryPage({slug,subSlug}:{slug:string;subSlug:string}){ const {products,categories}=useStore();
+export function SubCategoryPage({slug,subSlug,params}:{slug:string;subSlug:string;params?:Params}){ const {categories}=useStore();
   const cat=categories.find((c:any)=>c.slug===slug); const sub=cat?.subs.find((s:any)=>s.slug===subSlug);
   if(!cat||!sub) return <main className="wrap section"><Empty icon="compass" text="Ye category nahi mili" cta="Categories Dekhein" href="/categories"/></main>;
-  return <ListingPage title={sub.name} catSlug={slug} base={products.filter((p:any)=>p.category===slug&&p.sub===subSlug)}
+  return <ListingPage title={sub.name} descriptor="category" catSlug={slug} subSlug={subSlug} params={params}
     crumb={<><Link href="/">Home</Link> &gt; <Link href="/categories">Categories</Link> &gt; <Link href={`/category/${slug}`}>{cat.name}</Link> &gt; {sub.name}</>}/>; }
-export function CollectionPage({kind}:{kind:string}){ const {products}=useStore();
-  const map:any={"new-arrivals":["New Arrivals",byTag(products,"new")],"best-sellers":["Best Sellers",byTag(products,"best-seller")],
-    "offers":["Offers %",products.filter((p:any)=>p.compareAt>p.price)],"gift-combo":["Gift Combo",products.filter((p:any)=>p.category==="gift-combo")]};
-  const [title,base]=map[kind]||["Shop",products];
-  if(kind==="offers") return <><section className="offers-hero spotlight" data-spotlight><div className="wrap">
-      <p className="eyebrow">Offers</p>
-      <h1>Aaj ke <span className="gold">sabse bade offers</span></h1>
-      <p className="text2" style={{maxWidth:560}}>Sabse zyada bachat wale pehle dekhne ke liye sort me “Sabse Zyada Bachat” chunein. Har product par discount, upar se {CONFIG.couponCode} code se extra {CONFIG.couponPercent}% OFF. Cash on Delivery, paisa product milne par.</p>
-      <CouponBand/></div></section>
-    <ListingPage hero="offers" title={title} base={base} crumb={<><Link href="/">Home</Link> &gt; {title}</>}/></>;
-  return <ListingPage hero={kind} title={title} base={base} crumb={<><Link href="/">Home</Link> &gt; {title}</>}/>; }
+export function CollectionPage({kind,params}:{kind:string;params?:Params}){
+  const map:any={"new-arrivals":"New Arrivals","best-sellers":"Best Sellers","offers":"Offers","gift-combo":"Gift Combo"};
+  const title=map[kind]||"Shop";
+  return <ListingPage hero={kind} descriptor={kind} title={title} params={params}
+    extra={kind==="offers"?<div className="offers-coupon"><CouponBand/></div>:undefined}
+    crumb={<><Link href="/">Home</Link> &gt; {title}</>}/>; }
 
-export function SearchPage(){
+export function SearchPage({params}:{params?:Params}){
   useTitle("Search");
-  const sp=useSearchParams(); const router=useRouter(); const {products}=useStore();
-  const q=(sp.get("q")||"").toLowerCase();
+  const router=useRouter(); const {products,categories}=useStore();
+  const sp=toSP(params); const q=(sp.get("q")||"").toLowerCase();
   const [input,setInput]=useState(sp.get("q")||"");
   const results=q?products.filter((p:any)=>(p.name+" "+catName(p.category)+" "+(p.category==="watch"?"ghadi watch":"")+" "+(p.category==="panjabi"?"kurta panjabi":"")).toLowerCase().includes(q)):products;
-  return <main className="wrap section" style={{paddingTop:10}}>
+  const page=Math.max(1,+(sp.get("page")||1)); const shown=results.slice(0,page*PAGE_SIZE);
+  return <main className="wrap listing-main">
     <p className="breadcrumb"><Link href="/">Home</Link> &gt; Search</p>
-    <div className="listing-hero listing-hero-search glass glow-border spotlight reveal" data-spotlight>
-      <p className="eyebrow">Search</p><h1>Search <span className="gold">karein</span></h1>
-      <p className="text2" style={{maxWidth:520}}>Kurta, shirt, ghadi, gift combo — naam likhein, product milega.</p>
-      <div className="chips">{["Panjabi","Gift Combo","Shirt","Watch","Perfume"].map(x=>
-        <button key={x} className="chip" onClick={()=>router.push(`/search?q=${encodeURIComponent(x)}`)}>{x}</button>)}</div>
-    </div>
-    <form onSubmit={e=>{e.preventDefault();router.push(`/search?q=${encodeURIComponent(input)}`)}} style={{display:"flex",gap:10,margin:"18px 0"}}>
+    <div className="listing-head"><div><p className="eyebrow eyebrow-champagne">SEARCH</p>
+      <h1>Search <span className="gold">karein</span></h1>
+      <p className="listing-sub">Kurta, shirt, ghadi, gift combo — naam likhein, product milega.</p></div>
+      <span className="count-pill listing-count">{results.length} products</span></div>
+    <form onSubmit={e=>{e.preventDefault();router.push(`/search?q=${encodeURIComponent(input)}`)}} className="search-form">
       <input placeholder="Kurta, shirt, ghadi, gift combo…" value={input} onChange={e=>setInput(e.target.value)} enterKeyHint="search" aria-label="Search"/>
       <button className="btn">Search</button></form>
-    <p className="muted">{q?`"${sp.get("q")}" ke liye ${results.length} results`:"Saare products"}</p>
-    {results.length===0?<Empty text="Kuch nahi mila — dusra naam try karein" cta="Shop Dekhein" href="/shop"/>
-    :<div className="grid">{results.map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>}
+    <div className="chips">{["Panjabi","Gift Combo","Shirt","Watch","Perfume"].map(x=>
+      <button key={x} className="chip" onClick={()=>router.push(`/search?q=${encodeURIComponent(x)}`)}>{x}</button>)}</div>
+    <p className="muted showing">{q?`"${sp.get("q")}" ke liye Showing ${shown.length} of ${results.length}`:`Showing ${shown.length} of ${results.length}`}</p>
+    {results.length===0?<div className="empty empty-state glass"><div className="empty-ic"><Icon name="search" size={32}/></div>
+        <h3>Koi product nahi mila</h3><p>Dusra naam try karein, ya ye categories dekhein:</p>
+        <div className="chips" style={{justifyContent:"center"}}>{categories.slice(0,4).map((c:any)=>
+          <Link key={c.slug} className="chip" href={`/category/${c.slug}`}>{c.name}</Link>)}</div>
+        <Link className="btn" href="/shop">Clear filters</Link></div>
+    :<><div className="grid listing-grid cols-4">{shown.map((p:any)=><ProductCard key={p.id} p={p}/>)}</div>
+      {shown.length<results.length&&<p className="load-more"><button className="btn btn-outline"
+        onClick={()=>router.push(`/search?${new URLSearchParams({...Object.fromEntries(sp),page:String(page+1)})}`,{scroll:false})}>
+        Load more ({results.length-shown.length} aur)</button></p>}</>}
   </main>;
 }
 

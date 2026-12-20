@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   title: { default:"StyleSpire Collection — Men's Fashion, Cash on Delivery", template:"%s — StyleSpire Collection" },
   description:"Panjabi, gift combo, shirt, T-shirt, watch aur perfume — Cash on Delivery pure Bangladesh me. Dikhna hai royal, kharcha smart.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://stylespire-redesign.netlify.app"),
-  openGraph: { title:"StyleSpire Collection", description:"Men's fashion, Cash on Delivery pure Bangladesh me.", type:"website", images:[`${process.env.NEXT_PUBLIC_SITE_URL || "https://stylespire-redesign.netlify.app"}/api/images/img-02.jpg`] },
-  twitter: { card:"summary_large_image", title:"StyleSpire Collection", description:"Men's fashion, Cash on Delivery." },
+  openGraph: { title:"StyleSpire Collection", description:"Men's fashion, Cash on Delivery pure Bangladesh me.", type:"website", images:["/api/images/img-02.jpg"] },
+  twitter: { card:"summary_large_image", title:"StyleSpire Collection", description:"Men's fashion, Cash on Delivery.", images:["/api/images/img-02.jpg"] },
   icons: { icon: resolveImage("/images/img-03.jpg") },
 };
 export default function RootLayout({ children }:{ children:React.ReactNode }) {
@@ -28,7 +28,7 @@ export default function RootLayout({ children }:{ children:React.ReactNode }) {
       <Preloader/><RouteProgress/><RevealObserver/><SpotlightHandler/>
       <Suspense fallback={null}><Header/></Suspense>
       <div id="main-content" tabIndex={-1}>
-        <Suspense fallback={<div className="wrap section"><div className="skeleton"/></div>}>{children}</Suspense>
+        <Suspense fallback={null}>{children}</Suspense>
       </div>
       <Footer/><BottomNav/><WhatsAppFloat/><Toast/>
     </body></html>;

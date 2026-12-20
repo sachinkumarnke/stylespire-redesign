@@ -38,7 +38,7 @@ export function tiltHandlers(max=7){
   };
 }
 
-export function ProductCard({p,rank,variants}:{p:any;rank?:number;variants?:any[]}){
+export function ProductCard({p,rank,variants,badge}:{p:any;rank?:number;variants?:any[];badge?:string}){
   const {wishlist,toggleWish,addToCart,lang}=useStore();
   const [sizeOpen,setSizeOpen]=useState(false);
   const [pop,setPop]=useState(false);
@@ -51,9 +51,9 @@ export function ProductCard({p,rank,variants}:{p:any;rank?:number;variants?:any[
   return <article className="card tilt-card spotlight reveal" data-spotlight {...tiltHandlers(7)}>
     <div className="card-img" style={{aspectRatio:"4/5"}}>
       <Link href={`/product/${cur.slug}`} aria-label={cur.name}><img decoding="async" src={resolveImage(cur.image)} alt={cur.name} loading="lazy" onError={imgFallback}/></Link>
-      {off>0?<span className="off-badge">{off}% OFF</span>
-        :rank?<span className="tag-badge">#{rank} Best Seller</span>
-        :cur.tags?.[0]&&<span className="tag-badge">{cur.tags[0].replace("-"," ")}</span>}
+      {rank?<span className="rank-badge" aria-label={`Rank ${rank}`}>#{rank}</span>
+        :badge?<span className="new-badge">{badge}</span>
+        :off>0?<span className="off-badge">{off}% OFF</span>:null}
       <button className={`heart ${wishlist.includes(cur.id)?"on":""} ${pop?"pop":""}`} aria-label="Wishlist" aria-pressed={wishlist.includes(cur.id)} onClick={wish}><Icon name="heart" size={20}/></button>
     </div>
     <div className="card-body">
@@ -67,8 +67,7 @@ export function ProductCard({p,rank,variants}:{p:any;rank?:number;variants?:any[
       {cur.stock<=5&&cur.stock>0&&<span className="low">Sirf {cur.stock} bache</span>}
       {cur.stock===0&&<span className="low">Sold out</span>}
       <div className="card-actions">
-        <button className="btn btn-sm btn-block" disabled={cur.stock===0} onClick={()=>cur.sizes?.length?setSizeOpen(true):add()}>{t(lang,"addCart")}</button>
-        <Link className="btn btn-outline btn-sm btn-block" href={`/product/${cur.slug}`}>{t(lang,"buyNow")}</Link>
+        <button className="btn btn-sm btn-block card-add" disabled={cur.stock===0} onClick={()=>cur.sizes?.length?setSizeOpen(true):add()}>Add</button>
       </div>
     </div>
     {sizeOpen&&<div className="modal" role="dialog" aria-modal="true" aria-label="Size chunein" onClick={()=>setSizeOpen(false)}>
@@ -94,7 +93,7 @@ export function Preloader(){
     return ()=>clearTimeout(id);
   },[]); // eslint-disable-line react-hooks/exhaustive-deps
   if(!show) return null;
-  return <div className="preloader" role="status" aria-label="StyleSpire Collection load ho raha hai" onClick={()=>setShow(false)}>
+  return <div className="preloader" aria-hidden="true" onClick={()=>setShow(false)}>
     <svg width="84" height="84" viewBox="0 0 100 100" fill="none" aria-hidden="true">
       <path className="preloader-s" d="M68 30c-4-7-11-10-19-10-11 0-19 6-19 15 0 20 38 12 38 30 0 9-8 15-20 15-9 0-16-4-20-11"
         stroke="var(--emerald2)" strokeWidth="5" strokeLinecap="round"/>
@@ -121,22 +120,24 @@ export function RouteProgress(){
 export function RevealObserver(){
   const pathname=usePathname();
   useEffect(()=>{
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-      document.querySelectorAll(".reveal").forEach(el=>el.classList.add("in")); return;
-    }
+    const revealAll=()=>document.querySelectorAll(".reveal").forEach(el=>{el.classList.add("in");el.classList.remove("pre")});
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){revealAll();return;}
     document.documentElement.classList.add("js-reveal");
     const io=new IntersectionObserver(entries=>{
-      entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
-    },{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+      entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add("in"); en.target.classList.remove("pre"); io.unobserve(en.target); } });
+    },{threshold:.05,rootMargin:"0px 0px 8% 0px"});
     const scan=()=>{
-      document.querySelectorAll(".reveal:not(.in)").forEach((el,i)=>{
-        (el as HTMLElement).style.transitionDelay=`${Math.min(i,8)*60}ms`; io.observe(el);
+      document.querySelectorAll(".reveal:not(.in):not(.pre)").forEach((el)=>{
+        const r=(el as HTMLElement).getBoundingClientRect();
+        if(r.top<window.innerHeight*1.05){el.classList.add("in");}
+        else{el.classList.add("pre"); io.observe(el);}
       });
     };
     scan();
     const mo=new MutationObserver(()=>scan());
     mo.observe(document.body,{childList:true,subtree:true});
-    return ()=>{io.disconnect();mo.disconnect()};
+    const failsafe=setTimeout(revealAll,1200); // content kabhi hidden nahi rehta
+    return ()=>{io.disconnect();mo.disconnect();clearTimeout(failsafe)};
   },[pathname]);
   return null;
 }
@@ -212,8 +213,8 @@ export function Header(){
         <div className="header-actions">
           <button className="icon-btn" aria-label="Search" aria-expanded={searchOpen} onClick={()=>setSearchOpen(v=>!v)}><Icon name="search"/></button>
           <span style={{position:"relative"}}>
-            <button className="icon-btn lang-btn" aria-label="Language" aria-haspopup="listbox" aria-expanded={langOpen}
-              style={{width:"auto",padding:"0 10px",fontWeight:800,fontSize:".82rem"}} onClick={()=>setLangOpen(v=>!v)}>
+            <button className="lang-btn" aria-label="Language" aria-haspopup="listbox" aria-expanded={langOpen}
+onClick={()=>setLangOpen(v=>!v)}>
               {langs.find(l=>l[0]===lang)?.[1]||"EN"} <Icon name="chevD" size={14}/></button>
             {langOpen&&<span className="lang-menu glass" role="listbox" aria-label="Language">
               {langs.map(([v,label])=><button key={v} role="option" aria-selected={lang===v} className={lang===v?"active":""}
@@ -306,7 +307,7 @@ export function Footer(){
     addSubscriber(email); setEmail(""); setToast("Shukriya! Offers aapko email par milenge");
     fetch("/api/newsletter",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})}).catch(()=>{}); };
   const col=(title:string,links:[string,string][])=>
-    <details className="footer-acc" open><summary><h3>{title}</h3><Icon name="chevD" size={16}/></summary>
+    <details className="footer-acc" open><summary><h3>{title}</h3><span className="footer-chev"><Icon name="chevD" size={16}/></span></summary>
       {links.map(([href,label])=><Link key={href} href={href}>{label}</Link>)}</details>;
   return <footer className="site glass"><div className="wrap footer-grid">
     <div><span className="logo"><span className="logo-mark">S</span><span>StyleSpire<small>COLLECTION</small></span></span>
